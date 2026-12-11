@@ -29,22 +29,48 @@ class TenanController extends Controller
 
     public function index(Request $request)
     {
+        $categoriesConfig = config('event.categories');
         $totalTenants = Tenant::count();
-        $totalSales = Sale::sum('amount');
-        
+        $totalSales = (float) Sale::sum('amount');
+        $totalTargetSales = (float) Tenant::sum(DB::raw('COALESCE(target_day_1,0) + COALESCE(target_day_2,0) + COALESCE(target_day_3,0)'));
+        $activeTenantsCount = Sale::distinct('tenant_id')->count('tenant_id');
+
         $categories = Tenant::query()->whereNotNull('category')->distinct()->pluck('category');
         $categoryDistribution = Tenant::query()->whereNotNull('category')->pluck('category')->countBy();
+
+        $categorySales = Sale::join('tenants', 'sales.tenant_id', '=', 'tenants.id')
+            ->select('tenants.category', DB::raw('SUM(sales.amount) as total_sales'))
+            ->groupBy('tenants.category')
+            ->pluck('total_sales', 'tenants.category');
 
         $tenansQuery = Tenant::query()
             ->with('user')
             ->withSum('sales', 'amount')
-            ->when($request->filled('search'), fn($q) => $q->where('tenant_name', 'like', '%' . $request->search . '%'))
+            ->withCount('sales')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $search = $request->search;
+                $q->where(function ($sub) use ($search) {
+                    $sub->where('tenant_name', 'like', "%{$search}%")
+                        ->orWhere('phone_number', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn($uq) => $uq->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+                });
+            })
             ->when($request->filled('category'), fn($q) => $q->where('category', $request->category))
             ->orderByDesc('sales_sum_amount');
 
         $tenans = $tenansQuery->paginate(10)->withQueryString();
 
-        return view('admin.tenan.index', compact('tenans', 'totalTenants', 'totalSales', 'categories', 'categoryDistribution'));
+        return view('admin.tenan.index', compact(
+            'tenans',
+            'totalTenants',
+            'totalSales',
+            'totalTargetSales',
+            'activeTenantsCount',
+            'categories',
+            'categoriesConfig',
+            'categoryDistribution',
+            'categorySales'
+        ));
     }
 
     public function create()

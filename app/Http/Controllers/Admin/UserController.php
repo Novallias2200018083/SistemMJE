@@ -30,7 +30,9 @@ class UserController extends Controller
             $query->where(function($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('token', 'like', "%{$search}%")
-                  ->orWhere('phone_number', 'like', "%{$search}%");
+                  ->orWhere('phone_number', 'like', "%{$search}%")
+                  ->orWhere('regency', 'like', "%{$search}%")
+                  ->orWhere('jobs', 'like', "%{$search}%");
             });
         }
 
@@ -49,7 +51,7 @@ class UserController extends Controller
             }
         }
 
-        $attendees = $query->latest()->paginate(6);
+        $attendees = $query->latest()->paginate(10)->withQueryString();
         $regencies = Attendee::select('regency')->distinct()->pluck('regency');
 
         // --- [PENAMBAHAN] Data untuk Tab Analisis ---
@@ -87,14 +89,22 @@ class UserController extends Controller
             ->orderBy('age_group')
             ->get();
 
+        $ageStats = Attendee::selectRaw('AVG(age) as avg_age, MIN(age) as min_age, MAX(age) as max_age')->first();
+        $avgAge = $ageStats && $ageStats->avg_age ? round((float) $ageStats->avg_age, 1) : 0;
+        $minAge = $ageStats && $ageStats->min_age ? (int) $ageStats->min_age : 0;
+        $maxAge = $ageStats && $ageStats->max_age ? (int) $ageStats->max_age : 0;
+
         return view('admin.users.index', compact(
             'attendees',
             'totalAttendees',
             'dailyAttendance',
             'regencies',
             'regencyDistribution',
-            'ageDistribution' ,
-            'jobsDistribution'
+            'ageDistribution',
+            'jobsDistribution',
+            'avgAge',
+            'minAge',
+            'maxAge'
         ));
     }
 

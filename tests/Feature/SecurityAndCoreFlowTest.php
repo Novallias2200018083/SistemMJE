@@ -278,4 +278,30 @@ class SecurityAndCoreFlowTest extends TestCase
         $this->assertStringContainsString('application/pdf', (string) $pdfResponse->headers->get('content-type'));
         $this->assertMatchesRegularExpression('/\/Type\s*\/Pages[\s\S]*?\/Count\s+1\b/', $pdfResponse->getContent());
     }
+
+    public function test_admin_and_tenant_dashboards_render_successfully(): void
+    {
+        $adminRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $tenantRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'tenant', 'guard_name' => 'web']);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $admin->assignRole($adminRole);
+
+        $tenantUser = User::factory()->create(['role' => 'tenant']);
+        $tenantUser->assignRole($tenantRole);
+        Tenant::create([
+            'user_id' => $tenantUser->id,
+            'tenant_name' => 'Booth Test',
+            'category' => 'makanan',
+            'phone_number' => '081234567890',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertStatus(200);
+
+        $this->actingAs($tenantUser)
+            ->get(route('tenant.dashboard'))
+            ->assertStatus(200);
+    }
 }

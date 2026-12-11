@@ -9,7 +9,7 @@
             <!-- Menu Admin -->
             <li class="mb-2">
                 <a href="{{ route('admin.dashboard') }}" class="block p-2 rounded hover:bg-gray-700 {{ request()->routeIs('admin.dashboard') ? 'bg-gray-700' : '' }}">
-                    Dashboard
+                    Dashboard Event MJE
                 </a>
             </li>
             <li class="mb-2">
