@@ -12,22 +12,15 @@ use App\Models\SaleDetail;
 
 class DashboardController extends Controller
 {
-    private $eventDates = [
-        1 => '2025-09-12',
-        2 => '2025-09-13',
-        3 => '2025-09-14',
-    ];
+    public function index(Request $request)
+    {
+        $tenant = Auth::user()->tenant;
+        $eventDates = config('event.dates');
 
-    // app/Http/Controllers/Tenant/DashboardController.php
-
-public function index(Request $request)
-{
-    $tenant = Auth::user()->tenant;
-
-    // --- Logika Cerdas untuk Menentukan Hari Event ---
-    $validDays = [1, 2, 3];
-    $selectedDay = in_array($request->input('day'), $validDays) ? $request->input('day') : 1;
-    $selectedDate = Carbon::parse($this->eventDates[$selectedDay]);
+        // --- Logika Cerdas untuk Menentukan Hari Event ---
+        $validDays = array_keys($eventDates);
+        $selectedDay = in_array((int) $request->input('day'), $validDays) ? (int) $request->input('day') : 1;
+        $selectedDate = Carbon::parse($eventDates[$selectedDay]);
 
     // --- Statistik Disesuaikan dengan Hari yang Dipilih ---
     $totalSales = $tenant->sales()->sum('amount');
@@ -36,10 +29,14 @@ public function index(Request $request)
     $dayTarget = $tenant->{$targetColumn};
     $targetPercentage = $dayTarget > 0 ? ($daySalesData / $dayTarget) * 100 : 0;
     
-    // --- Statistik Ranking (tetap sama) ---
+    // --- Statistik Ranking ---
     $allTenantsInCategory = Tenant::where('category', $tenant->category)
-        ->withSum('sales', 'amount')->get()->sortByDesc('sales_sum_amount');
-    $rank = $allTenantsInCategory->pluck('id')->search($tenant->id) + 1;
+        ->withSum('sales', 'amount')
+        ->get()
+        ->sortByDesc('sales_sum_amount')
+        ->values();
+    $rankIndex = $allTenantsInCategory->pluck('id')->search($tenant->id);
+    $rank = $rankIndex !== false ? $rankIndex + 1 : '-';
     $totalTenantsInCategory = $allTenantsInCategory->count();
 
     // --- Chart Penjualan per Hari (tetap sama, menampilkan semua hari) ---

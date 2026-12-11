@@ -10,20 +10,22 @@ class Tenant extends Model
 {
     use HasFactory;
 
-    // GANTI ARRAY $fillable ANDA DENGAN INI
     protected $fillable = [
         'user_id',
         'tenant_name',
         'category',
-        'total_sales',
-        // TAMBAHKAN TIGA BARIS INI
+        'phone_number',
         'target_day_1',
         'target_day_2',
         'target_day_3',
         'sales_input_method',
     ];
 
-    protected $guarded = []; // Atau definisikan $fillable
+    protected $casts = [
+        'target_day_1' => 'integer',
+        'target_day_2' => 'integer',
+        'target_day_3' => 'integer',
+    ];
 
     /**
      * Get the user that owns the tenant profile.

@@ -26,17 +26,27 @@ class TicketController extends Controller
         $attendee = Attendee::where('token', $token)->firstOrFail();
         $qrCodeBase64 = $this->generateQrBase64($attendee->token);
 
-        return view('public.ticket', compact('attendee', 'qrCodeBase64'));
+        $groupTokens = session('group_tokens', []);
+        $groupAttendees = collect();
+        if (is_array($groupTokens) && count($groupTokens) > 1) {
+            $groupAttendees = Attendee::whereIn('token', $groupTokens)->orderBy('id')->get();
+        }
+
+        return view('public.ticket', compact('attendee', 'qrCodeBase64', 'groupAttendees'));
     }
 
     public function download($token)
     {
         $attendee = Attendee::where('token', $token)->firstOrFail();
-        $qrCodeBase64 = $this->generateQrBase64($attendee->token);
+        $qrCodeBase64 = $this->generateQrBase64($attendee->token, 220);
 
-        $pdf = PDF::loadView('public.ticket_pdf', compact('attendee', 'qrCodeBase64'));
+        $logoPath = public_path('mjelogo.png');
+        $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : null;
 
-        $pdf->setPaper([0, 0, 283.46, 453.54], 'portrait'); 
+        $pdf = PDF::loadView('public.ticket_pdf', compact('attendee', 'qrCodeBase64', 'logoBase64'));
+
+        // Ukuran kartu tiket pas 1 halaman penuh (100mm x 171mm)
+        $pdf->setPaper([0, 0, 283.46, 485], 'portrait');
 
         return $pdf->download('tiket-muhammadiyah-expo-' . $attendee->token . '.pdf');
     }

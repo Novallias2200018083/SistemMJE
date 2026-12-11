@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Sale;
-use App\Models\SaleDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -12,12 +11,12 @@ use Illuminate\View\View;
 
 class AdminSaleController extends Controller
 {
-    // Definisikan tanggal event di sini agar mudah diubah
-    private $eventDates = [
-        1 => '2025-09-12',
-        2 => '2025-09-13',
-        3 => '2025-09-14',
-    ];
+    private array $eventDates;
+
+    public function __construct()
+    {
+        $this->eventDates = config('event.dates');
+    }
 
     /**
      * Show the specified transaction details.
@@ -59,30 +58,33 @@ class AdminSaleController extends Controller
     public function update(Request $request, Sale $sale)
     {
         $tenant = $sale->tenant;
-        $saleDate = $this->eventDates[$request->day];
 
-        DB::transaction(function () use ($request, $sale, $tenant, $saleDate) {
+        if ($tenant->sales_input_method === 'total') {
+            $validated = $request->validate([
+                'day' => 'required|integer|in:1,2,3',
+                'amount' => 'required|numeric|min:0',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            ]);
+        } else {
+            $validated = $request->validate([
+                'day' => 'required|integer|in:1,2,3',
+                'products' => 'required|array|min:1',
+                'products.*.name' => 'required|string|max:255',
+                'products.*.quantity' => 'required|integer|min:1',
+                'products.*.price' => 'required|numeric|min:0',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            ]);
+        }
+
+        $saleDate = $this->eventDates[$validated['day']];
+
+        DB::transaction(function () use ($request, $sale, $tenant, $saleDate, $validated) {
             // Jika metodenya TOTAL
             if ($tenant->sales_input_method === 'total') {
-                $validated = $request->validate([
-                    'day' => 'required|integer|in:1,2,3',
-                    'amount' => 'required|numeric|min:0',
-                    'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                ]);
-
                 $sale->amount = $validated['amount'];
             } 
             // Jika metodenya DETAIL
             else {
-                $validated = $request->validate([
-                    'day' => 'required|integer|in:1,2,3',
-                    'products' => 'required|array|min:1',
-                    'products.*.name' => 'required|string|max:255',
-                    'products.*.quantity' => 'required|integer|min:1',
-                    'products.*.price' => 'required|numeric|min:0',
-                    'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                ]);
-
                 $totalAmount = collect($validated['products'])->sum(fn($p) => $p['quantity'] * $p['price']);
                 $sale->amount = $totalAmount;
 

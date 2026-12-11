@@ -7,6 +7,7 @@ use App\Models\Prize;
 use App\Models\Attendee;
 use App\Models\LotteryWinner;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LotteryController extends Controller
 {
@@ -46,7 +47,7 @@ class LotteryController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name'        => 'required|string|max:255',
             'description' => 'required|string',
             'category'    => 'required|string',
@@ -55,7 +56,7 @@ class LotteryController extends Controller
             'sponsor'     => 'nullable|string',
         ]);
 
-        Prize::create($request->all());
+        Prize::create($validated);
         return redirect()->route('admin.lottery.index')->with('success', 'Hadiah baru berhasil ditambahkan.');
     }
 
@@ -73,35 +74,44 @@ class LotteryController extends Controller
     }
 
     /** Melakukan undian dan simpan pemenang.**/
-public function draw(Request $request, Prize $prize)
-{
-    $winnerIds = LotteryWinner::pluck('attendee_id');
-$attendees = Attendee::whereHas('attendances')
+    public function draw(Request $request, Prize $prize)
+    {
+        return DB::transaction(function () use ($prize) {
+            $lockedPrize = Prize::lockForUpdate()->findOrFail($prize->id);
+
+            if ($lockedPrize->winners()->count() >= $lockedPrize->quantity) {
+                return response()->json(['success' => false, 'error' => 'Kuota hadiah ini sudah habis.'], 422);
+            }
+
+            $winnerIds = LotteryWinner::pluck('attendee_id');
+            $attendees = Attendee::whereHas('attendances')
                 ->whereNotIn('id', $winnerIds)
+                ->select('id', 'name', 'phone_number')
                 ->get()
                 ->values();
 
-if ($attendees->isEmpty()) {
-    return response()->json(['success' => false, 'error' => 'Tidak ada peserta.'], 422);
-}
+            if ($attendees->isEmpty()) {
+                return response()->json(['success' => false, 'error' => 'Tidak ada peserta.'], 422);
+            }
 
-$randomIndex = $attendees->keys()->random(); // pemenang
-$attendee = $attendees[$randomIndex];
+            $randomIndex = $attendees->keys()->random();
+            $attendee = $attendees[$randomIndex];
 
-$lw = LotteryWinner::create([
-    'attendee_id' => $attendee->id,
-    'prize_id' => $prize->id,
-]);
+            LotteryWinner::create([
+                'attendee_id' => $attendee->id,
+                'prize_id' => $lockedPrize->id,
+            ]);
 
-return response()->json([
-    'success' => true,
-    'winner' => [
-        'id' => $attendee->id,
-        'name' => $attendee->name,
-        'phone_number' => $attendee->phone_number,
-    ],
-    'winner_index' => $randomIndex, // kirim ke frontend
-    'attendees' => $attendees,      // kirim juga daftar peserta
-]);
-}
+            return response()->json([
+                'success' => true,
+                'winner' => [
+                    'id' => $attendee->id,
+                    'name' => $attendee->name,
+                    'phone_number' => $attendee->phone_number,
+                ],
+                'winner_index' => $randomIndex,
+                'attendees' => $attendees->map(fn($a) => ['id' => $a->id, 'name' => $a->name]),
+            ]);
+        });
+    }
 }

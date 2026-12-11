@@ -10,22 +10,16 @@ use App\Models\Event;
 use App\Models\Sale;
 use App\Models\Tenant;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    // Definisikan tanggal event di sini agar mudah diubah
-    private $eventDates = [
-        1 => '2025-09-12', // Contoh tanggal Hari 1
-        2 => '2025-09-13', // Contoh tanggal Hari 2
-        3 => '2025-09-14', // Contoh tanggal Hari 3
-    ];
-
     public function index(Request $request)
     {
+        $eventDates = config('event.dates');
+
         // 1. Tentukan hari yang dipilih dari URL, default 'all'
-        $selectedDay = in_array($request->input('day'), [1, 2, 3]) ? (int)$request->input('day') : 'all';
-        $selectedDateFilter = ($selectedDay !== 'all') ? Carbon::parse($this->eventDates[$selectedDay]) : null;
+        $selectedDay = in_array((int) $request->input('day'), array_keys($eventDates)) ? (int) $request->input('day') : 'all';
+        $selectedDateFilter = ($selectedDay !== 'all') ? Carbon::parse($eventDates[$selectedDay]) : null;
 
         // --- Statistik Utama (Dinamis berdasarkan hari yang dipilih) ---
         $totalAttendees = Attendee::count(); // Total peserta terdaftar (global)
@@ -49,7 +43,7 @@ class DashboardController extends Controller
 
         // --- Kehadiran Harian (Selalu tampil untuk semua hari event) ---
         $dailyAttendance = collect();
-        foreach ($this->eventDates as $dayNum => $dateString) {
+        foreach ($eventDates as $dayNum => $dateString) {
             $date = Carbon::parse($dateString);
             $count = Attendance::whereDate('created_at', $date)->count();
             $dailyAttendance->put("Hari " . $dayNum, $count);
@@ -57,7 +51,7 @@ class DashboardController extends Controller
 
         // --- Penjualan Harian (Selalu tampil untuk semua hari event) ---
         $dailySales = collect();
-        foreach ($this->eventDates as $dayNum => $dateString) {
+        foreach ($eventDates as $dayNum => $dateString) {
             $date = Carbon::parse($dateString);
             $sum = Sale::whereDate('sale_date', $date)->sum('amount');
             $dailySales->put("Hari " . $dayNum, $sum);
@@ -65,7 +59,7 @@ class DashboardController extends Controller
         
         // --- Tenan Terlaris per Kategori (Dinamis berdasarkan hari yang dipilih) ---
         $topTenants = [];
-        $categories = ['makanan', 'multi_produk', 'pcr']; // Sesuaikan kategori Anda
+        $categories = array_keys(config('event.categories'));
         foreach ($categories as $category) {
             $tenantsQuery = Tenant::where('category', $category);
 

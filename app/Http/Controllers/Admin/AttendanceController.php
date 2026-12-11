@@ -11,15 +11,12 @@ use Carbon\Carbon; // <-- Tambahkan Carbon
 
 class AttendanceController extends Controller
 {
-    /**
-     * 1. Definisikan tanggal event di sini.
-     * PASTIKAN tanggal ini SAMA PERSIS dengan yang ada di DashboardController Anda.
-     */
-    private $eventDates = [
-        1 => '2025-09-12',
-        2 => '2025-09-13',
-        3 => '2025-09-14',
-    ];
+    private array $eventDates;
+
+    public function __construct()
+    {
+        $this->eventDates = config('event.dates');
+    }
 
     /**
      * Menampilkan halaman utama kelola kehadiran.
@@ -140,26 +137,37 @@ class AttendanceController extends Controller
      */
     public function storeMass(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'attendee_ids' => 'required|array|min:1',
+            'attendee_ids.*' => 'integer|exists:attendees,id',
             'day' => 'required|integer|in:1,2,3',
         ]);
 
-        // 2. Tentukan tanggal event berdasarkan hari yang dipilih
-        $eventDate = Carbon::parse($this->eventDates[$request->day])->startOfDay();
+        // Tentukan tanggal event berdasarkan hari yang dipilih
+        $eventDate = Carbon::parse($this->eventDates[$validated['day']])->startOfDay();
+
+        $existingIds = Attendance::where('day', $validated['day'])
+            ->whereIn('attendee_id', $validated['attendee_ids'])
+            ->pluck('attendee_id')
+            ->all();
 
         $attendances = [];
-        foreach ($request->attendee_ids as $attendeeId) {
+        foreach (array_unique($validated['attendee_ids']) as $attendeeId) {
+            if (in_array((int) $attendeeId, $existingIds, true)) {
+                continue;
+            }
             $attendances[] = [
                 'attendee_id' => $attendeeId,
-                'day' => $request->day,
-                // 3. Atur tanggal pembuatan sesuai tanggal event
+                'day' => $validated['day'],
                 'created_at' => $eventDate,
                 'updated_at' => $eventDate,
             ];
         }
 
-        Attendance::insert($attendances);
+        if (!empty($attendances)) {
+            Attendance::insert($attendances);
+        }
+
         return redirect()->route('admin.attendance.index')->with('success', count($attendances) . ' peserta berhasil ditandai hadir.');
     }
 
@@ -168,7 +176,10 @@ class AttendanceController extends Controller
      */
     public function findByToken(Request $request)
     {
-        $request->validate(['token' => 'required|string', 'day' => 'required|integer']);
+        $request->validate([
+            'token' => 'required|string',
+            'day' => 'required|integer|in:1,2,3',
+        ]);
 
         $attendee = Attendee::where('token', $request->token)->first();
 

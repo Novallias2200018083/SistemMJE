@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>E-Ticket - {{ $attendee->token }}</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+        @page {
+            margin: 0;
+            padding: 0;
+        }
 
         * {
             margin: 0;
@@ -14,275 +15,319 @@
             box-sizing: border-box;
         }
 
-        body {
-            font-family: DejaVu Sans, sans-serif;
-            background: #f1f5f9;
-            text-align: center;
+        html, body {
+            font-family: 'DejaVu Sans', Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+            width: 283.46pt;
+            height: 485pt;
             margin: 0;
-            padding: 20px;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
-
-        .ticket-card {
-            width: 380px;
-            background: white;
-            border-radius: 20px;
+            padding: 0;
             overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            margin: 0 auto;
-            position: relative;
         }
 
-        /* Header with modern gradient */
-        .ticket-header {
-            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
-            color: white;
-            padding: 24px;
+        .accent-bar {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .accent-bar td {
+            height: 4pt;
+            padding: 0;
+        }
+
+        /* Header Gelap Solid */
+        .header {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 11pt 14pt;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .logo-box {
+            width: 30pt;
+            height: 30pt;
+            background-color: #ffffff;
+            border-radius: 6pt;
             text-align: center;
-            position: relative;
-            overflow: hidden;
+            vertical-align: middle;
+            padding: 3pt;
         }
 
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .event-logo {
-            font-size: 16px;
-            font-weight: 900;
-            color: #0284c7;
-            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
-            padding: 8px 16px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        .event-year {
-            font-size: 14px;
-            font-weight: 800;
-            opacity: 0.9;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 4px 12px;
-            border-radius: 20px;
-        }
-
-        .ticket-title {
-            font-size: 24px;
-            font-weight: 900;
-            margin-bottom: 8px;
-            position: relative;
-            z-index: 2;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .event-name {
-            font-size: 13px;
-            font-weight: 600;
-            opacity: 0.9;
-            position: relative;
-            z-index: 2;
-            letter-spacing: 0.5px;
-        }
-
-        /* Ticket body */
-        .ticket-body {
-            padding: 28px;
-            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-        }
-
-        .section-title {
-            font-size: 12px;
-            font-weight: 800;
-            color: #475569;
+        .brand-eyebrow {
+            font-size: 6.5pt;
+            font-weight: bold;
+            color: #fbbf24;
+            letter-spacing: 1.2pt;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-            position: relative;
-            padding-left: 16px;
         }
 
-        .section-title::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 4px;
-            height: 16px;
-            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-            border-radius: 2px;
+        .brand-title {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #ffffff;
+            margin-top: 2pt;
         }
 
-        .detail-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 18px;
-            margin-bottom: 24px;
+        .badge-eticket {
+            display: inline-block;
+            background-color: #0284c7;
+            color: #ffffff;
+            font-size: 7pt;
+            font-weight: bold;
+            letter-spacing: 0.8pt;
+            padding: 4pt 8pt;
+            border-radius: 10pt;
+            text-transform: uppercase;
         }
 
-        .detail-item {
-            background: white;
-            padding: 16px;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
+        /* Event Meta Bar */
+        .meta-bar {
+            background-color: #f8fafc;
+            border-bottom: 1pt solid #e2e8f0;
+            padding: 6.5pt 14pt;
         }
 
-        .detail-label {
-            font-size: 11px;
-            font-weight: 700;
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .meta-label {
+            font-size: 6pt;
+            font-weight: bold;
             color: #64748b;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
+            letter-spacing: 0.6pt;
         }
 
-        .detail-value {
-            font-size: 15px;
-            font-weight: 700;
+        .meta-value {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #0f172a;
+            margin-top: 1.5pt;
+        }
+
+        /* Attendee Section */
+        .body-section {
+            padding: 9pt 14pt 8pt 14pt;
+        }
+
+        .field-label {
+            font-size: 6pt;
+            font-weight: bold;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.6pt;
+        }
+
+        .attendee-name {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #0f172a;
+            margin-top: 1.5pt;
+            margin-bottom: 7pt;
+            line-height: 1.2;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 6pt;
+        }
+
+        .info-table td {
+            vertical-align: top;
+            padding-right: 6pt;
+        }
+
+        .field-value {
+            font-size: 8pt;
+            font-weight: bold;
             color: #1e293b;
-            line-height: 1.4;
+            margin-top: 1.5pt;
+            line-height: 1.3;
         }
 
-        /* Token section with attractive design */
-        .token-section {
-            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-            border-radius: 16px;
-            padding: 24px;
+        .address-box {
+            background-color: #f8fafc;
+            border: 1pt solid #e2e8f0;
+            border-radius: 6pt;
+            padding: 6pt 8pt;
+        }
+
+        .address-value {
+            font-size: 7.5pt;
+            color: #334155;
+            margin-top: 1.5pt;
+            line-height: 1.3;
+        }
+
+        /* Perforated Divider */
+        .divider {
+            border-top: 1.5pt dashed #cbd5e1;
+            margin: 1pt 14pt 8pt 14pt;
+        }
+
+        /* Token & QR Section */
+        .qr-wrapper {
+            padding: 0 14pt 10pt 14pt;
+        }
+
+        .qr-card {
+            background-color: #f0f9ff;
+            border: 1.2pt solid #bae6fd;
+            border-radius: 9pt;
+            padding: 8pt 10pt;
             text-align: center;
-            margin-top: 24px;
-            border: 2px solid #bae6fd;
-            position: relative;
         }
 
-        .token-label {
-            font-size: 12px;
-            font-weight: 800;
+        .token-caption {
+            font-size: 6pt;
+            font-weight: bold;
             color: #0369a1;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
+            letter-spacing: 1pt;
         }
 
-        .token-value {
-            font-size: 28px;
-            font-weight: 900;
+        .token-code {
+            font-size: 16pt;
+            font-weight: bold;
             color: #0284c7;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            letter-spacing: 2px;
-            margin: 12px 0;
-            padding: 16px;
-            background: white;
-            border-radius: 12px;
-            border: 2px solid #7dd3fc;
-            box-shadow: 0 8px 16px -4px rgba(14, 165, 233, 0.2);
+            letter-spacing: 1.5pt;
+            margin: 2pt 0 6pt 0;
         }
 
-        .token-instruction {
-            font-size: 11px;
-            color: #0369a1;
-            font-weight: 600;
-            margin-top: 12px;
-            background: rgba(255, 255, 255, 0.8);
-            padding: 8px 12px;
-            border-radius: 20px;
+        .qr-frame {
             display: inline-block;
+            background-color: #ffffff;
+            border: 1pt solid #cbd5e1;
+            border-radius: 7pt;
+            padding: 5pt;
         }
 
-        /* Footer with elegant design */
-        .ticket-footer {
-            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
-            padding: 20px 28px;
-            color: white;
+        .qr-note {
+            font-size: 6.5pt;
+            color: #0369a1;
+            margin-top: 5pt;
+            font-weight: bold;
         }
 
-        .footer-text {
-            font-size: 11px;
+        /* Footer Gelap Solid (Menempel Pas di Bawah Halaman 1) */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #0f172a;
             color: #cbd5e1;
-            line-height: 1.6;
+            padding: 8pt 14pt;
             text-align: center;
+            font-size: 6.3pt;
+            line-height: 1.35;
         }
 
-        .footer-highlight {
-            font-weight: 800;
-            color: #38bdf8;
-        }
-
-        /* Print styles */
-        @media print {
-            @page {
-                size: A4;
-                margin: 0;
-            }
-
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .ticket-card {
-                box-shadow: none;
-                border: 1px solid #ccc;
-                max-width: 100%;
-                margin: 0;
-            }
+        .footer-accent {
+            color: #fbbf24;
+            font-weight: bold;
         }
     </style>
 </head>
-
 <body>
-    <div class="ticket-card">
-        <div class="ticket-header">
-            <div class="header-top">
-                <div class="event-logo">MJE</div>
-                <div class="event-year">2025</div>
-            </div>
-            <h1 class="ticket-title">E-TICKET</h1>
-            <p class="event-name">MUHAMMADIYAH JOGJA EXPO</p>
-        </div>
+    <!-- Top Solid Accent Strip -->
+    <table class="accent-bar">
+        <tr>
+            <td style="width: 50%; background-color: #0284c7;"></td>
+            <td style="width: 25%; background-color: #0d9488;"></td>
+            <td style="width: 25%; background-color: #f59e0b;"></td>
+        </tr>
+    </table>
 
-        <div class="ticket-body">
-            <h2 class="section-title">Informasi Peserta</h2>
+    <!-- Header -->
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                @if (!empty($logoBase64))
+                    <td style="width: 36pt; vertical-align: middle;">
+                        <div class="logo-box">
+                            <img src="data:image/png;base64,{{ $logoBase64 }}" alt="MJE" width="24" height="24">
+                        </div>
+                    </td>
+                @endif
+                <td style="vertical-align: middle; padding-left: 4pt;">
+                    <div class="brand-eyebrow">Official Pass • 2025</div>
+                    <div class="brand-title">Muhammadiyah Jogja Expo #4</div>
+                </td>
+                <td style="text-align: right; vertical-align: middle; width: 58pt;">
+                    <span class="badge-eticket">E-Ticket</span>
+                </td>
+            </tr>
+        </table>
+    </div>
 
-            <div class="detail-grid">
-                <div class="detail-item">
-                    <div class="detail-label">Nama Lengkap</div>
-                    <div class="detail-value">{{ $attendee->name }}</div>
-                </div>
+    <!-- Event Meta Bar -->
+    <div class="meta-bar">
+        <table class="meta-table">
+            <tr>
+                <td style="width: 50%;">
+                    <div class="meta-label">Tanggal Acara</div>
+                    <div class="meta-value">12–14 September 2025</div>
+                </td>
+                <td style="width: 50%; text-align: right;">
+                    <div class="meta-label">Lokasi</div>
+                    <div class="meta-value">Jogja Expo Center (JEC)</div>
+                </td>
+            </tr>
+        </table>
+    </div>
 
-                <div class="detail-item">
-                    <div class="detail-label">Alamat</div>
-                    <div class="detail-value">{{ $attendee->full_address }}</div>
-                </div>
+    <!-- Attendee Info -->
+    <div class="body-section">
+        <div class="field-label">Nama Lengkap Peserta</div>
+        <div class="attendee-name">{{ $attendee->name }}</div>
 
-                <div class="detail-item">
-                    <div class="detail-label">Kabupaten/Kota</div>
-                    <div class="detail-value">{{ $attendee->regency }}</div>
-                </div>
-            </div>
+        <table class="info-table">
+            <tr>
+                <td style="width: 55%;">
+                    <div class="field-label">Kabupaten / Kota</div>
+                    <div class="field-value">{{ $attendee->regency }}</div>
+                </td>
+                <td style="width: 45%;">
+                    <div class="field-label">Nomor HP</div>
+                    <div class="field-value">{{ $attendee->phone_number ?? '-' }}</div>
+                </td>
+            </tr>
+        </table>
 
-            <div class="token-section">
-                <div class="token-label">Kode Tiket Anda</div>
-                <div class="token-value">{{ $attendee->token }}</div>
-                <div class="flex justify-center mt-4">
-                    <img src="data:image/png;base64,{{ $qrCodeBase64 }}" alt="QR Code" width="150">
-                </div>
-                <div class="token-instruction">Tunjukkan kode ini saat registrasi</div>
-            </div>
-        </div>
-
-        <div class="ticket-footer">
-            <p class="footer-text">
-                <span class="footer-highlight">Harap simpan tiket ini dengan baik.</span><br>
-                Tiket ini berlaku untuk satu orang dan harus ditunjukkan saat registrasi di lokasi acara.
-            </p>
+        <div class="address-box">
+            <div class="field-label">Alamat</div>
+            <div class="address-value">{{ \Illuminate\Support\Str::limit($attendee->full_address, 95) }}</div>
         </div>
     </div>
-</body>
 
+    <!-- Dashed Perforation -->
+    <div class="divider"></div>
+
+    <!-- Token & QR Card -->
+    <div class="qr-wrapper">
+        <div class="qr-card">
+            <div class="token-caption">Nomor Token Unik</div>
+            <div class="token-code">{{ $attendee->token }}</div>
+            <div class="qr-frame">
+                <img src="data:image/png;base64,{{ $qrCodeBase64 }}" alt="QR Code" width="100" height="100">
+            </div>
+            <div class="qr-note">Tunjukkan QR Code ini saat registrasi &amp; presensi</div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <span class="footer-accent">Simpan E-Ticket ini dengan baik.</span><br>
+        Berlaku untuk 1 peserta · Akses 3 hari acara &amp; undian doorprize MJE #4.
+    </div>
+</body>
 </html>

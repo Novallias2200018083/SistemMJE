@@ -18,6 +18,12 @@ class Sale extends Model
         'image',
     ];
 
+    protected $casts = [
+        'tenant_sale_id' => 'integer',
+        'amount' => 'decimal:2',
+        'sale_date' => 'date',
+    ];
+
     /**
      * Get the tenant that owns the sale.
      */

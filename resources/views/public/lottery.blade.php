@@ -238,158 +238,212 @@
 </head>
 
 <body class="antialiased">
+    @include('public.partials.header')
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <header class="flex justify-between items-center py-6 relative z-10">
-            <div class="flex items-center space-x-3">
-               <div class="p-3 rounded-xl shadow-md">
-                    <img src="{{ asset('mjelogo.png') }}" alt="MJELogo" class="w-6 h-6 object-contain">
-                </div>
-                <a href="{{ route('home') }}" class="font-bold text-xl">
-                    <span class="logo-text">Muhammadiyah</span><br>
-                    <span class="text-amber-500">Jogja Expo 2025</span>
-                </a>
-            </div>
+        <main class="my-6 sm:my-10">
+            <div class="max-w-6xl mx-auto space-y-10">
+                <!-- Main Two-Panel Card (Solid, Zero Gradient, Compact) -->
+                <div class="bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Left Dark Sidebar -->
+                    <div class="lg:col-span-4 bg-slate-900 text-white p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center space-x-3 mb-5">
+                                <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
+                                    <img src="{{ asset('mjelogo.png') }}" alt="MJE Logo" class="w-full h-full object-contain">
+                                </div>
+                                <div class="leading-tight">
+                                    <span class="block text-[11px] font-bold uppercase tracking-widest text-amber-400">Doorprize MJE #4</span>
+                                    <span class="block text-xs font-semibold text-slate-300">Hadiah Utama Umroh</span>
+                                </div>
+                            </div>
 
-            <nav class="hidden md:flex items-center space-x-6 text-gray-600">
-                <a href="{{ route('home') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-house mr-2"></i>Beranda</a>
-                <a href="{{ route('event.register.form') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-calendar-check mr-2"></i>Pendaftaran</a>
-                <a href="{{ route('ticket.find') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-print mr-2"></i>Cetak Tiket</a>
-                <a href="{{ route('lottery.check') }}"
-                    class="bg-gray-900 text-white px-5 py-3 rounded-xl font-semibold shadow-lg hover:bg-gray-800 transition-all duration-300"><i
-                        class="fa-solid fa-ticket mr-2"></i>Cek Undian</a>
-                <a href="{{ route('news.index') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300">
-                    <i class="fa-solid fa-newspaper fa-fw mr-3"></i>Portal Berita
-                </a>
-            </nav>
-            <div class="hidden md:flex items-center space-x-4">
-                <a href="{{ route('login') }}"
-                    class="px-6 py-3 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-500 hover:text-white transition-all duration-300">Portal
-                    Tenan</a>
-            </div>
-
-            <div class="md:hidden">
-                <button id="mobile-menu-button" class="text-gray-800 hover:text-sky-600 focus:outline-none">
-                    <i class="fa-solid fa-bars text-2xl"></i>
-                </button>
-            </div>
-        </header>
-
-        <div id="mobile-menu"
-            class="hidden md:hidden bg-white rounded-2xl shadow-lg mt-2 absolute top-24 left-4 right-4 z-20">
-            <nav class="flex flex-col p-6 space-y-5">
-                <a href="{{ route('home') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-house fa-fw mr-3"></i>Beranda</a>
-                <a href="{{ route('event.register.form') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-calendar-check fa-fw mr-3"></i>Pendaftaran</a>
-                <a href="{{ route('ticket.find') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-print fa-fw mr-3"></i>Cetak Tiket</a>
-                <a href="{{ route('lottery.check') }}"
-                    class="text-gray-700 bg-sky-50 text-sky-600 font-semibold px-4 py-3 rounded-lg"><i
-                        class="fa-solid fa-ticket fa-fw mr-3"></i>Cek Undian</a>
-                <a href="{{ route('news.index') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300">
-                    <i class="fa-solid fa-newspaper fa-fw mr-3"></i>Portal Berita
-                </a>
-                <hr class="border-gray-200 my-3">
-                <a href="{{ route('login') }}"
-                    class="w-full text-center px-6 py-3 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-500 hover:text-white transition-all duration-300">Portal
-                    Tenan</a>
-            </nav>
-        </div>
-        <main class="my-12">
-            <div class="max-w-4xl mx-auto">
-                @if (!$isDrawTime)
-                    <div class="bg-white p-8 sm:p-10 rounded-2xl shadow-xl text-center">
-                        <div
-                            class="mx-auto w-24 h-24 bg-gradient-to-br from-sky-100 to-blue-100 rounded-full flex items-center justify-center mb-6">
-                            <i class="fa-solid fa-clock text-5xl text-sky-500"></i>
-                        </div>
-                        <h2 class="text-3xl font-bold text-gray-800">Pengundian Akan Segera Dimulai</h2>
-                        <p class="text-gray-600 mt-2 max-w-lg mx-auto">Daftar pemenang akan diumumkan setelah event
-                            berakhir. Pastikan Anda telah melakukan presensi untuk kesempatan menang!</p>
-                        <div class="mt-8 text-lg text-gray-700 bg-gray-50 p-6 rounded-xl border">
-                            <p>Nantikan pengumuman pemenang pada:</p>
-                            <p class="font-bold text-2xl text-sky-600 mt-2">{{ $drawTime->format('d F Y, H:i') }} WIB
+                            <h1 class="text-2xl sm:text-[1.7rem] font-extrabold leading-tight tracking-tight">
+                                Cek Status <span class="text-sky-400">Undian</span>
+                            </h1>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed">
+                                Masukkan nomor token dan PIN pendaftaran Anda untuk memastikan apakah Anda terdaftar sebagai pemenang doorprize.
                             </p>
+
+                            <div class="hidden lg:block mt-6 pt-6 border-t border-slate-800 space-y-3.5">
+                                <div class="flex items-start space-x-3">
+                                    <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-sky-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-user-check text-xs"></i>
+                                    </span>
+                                    <div class="leading-snug">
+                                        <p class="text-sm font-semibold text-white">Syarat Kehadiran</p>
+                                        <p class="text-xs text-slate-400 mt-0.5">Peserta wajib presensi minimal 1x di lokasi</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-3">
+                                    <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-lock text-xs"></i>
+                                    </span>
+                                    <div class="leading-snug">
+                                        <p class="text-sm font-semibold text-white">Verifikasi PIN Aman</p>
+                                        <p class="text-xs text-slate-400 mt-0.5">Gunakan PIN yang dibuat saat registrasi</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 lg:mt-8 bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+                            <p class="text-xs text-slate-300 flex items-center">
+                                <i class="fa-regular fa-clock text-amber-400 w-5"></i>
+                                <span>Jadwal: <strong class="text-white">{{ $drawTime->format('d M Y, H:i') }} WIB</strong></span>
+                            </p>
+                            <div class="pt-3 border-t border-slate-700/80 flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-400">Lupa nomor token?</span>
+                                <a href="{{ route('ticket.find') }}"
+                                    class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-slate-700 hover:bg-sky-600 text-white text-xs font-semibold rounded-lg transition-colors">
+                                    <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
+                                    <span>Cari Tiket</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
-                @else
-                    <div class="bg-white p-8 sm:p-10 rounded-2xl shadow-xl text-center">
-                        <div
-                            class="mx-auto w-24 h-24 bg-gradient-to-br from-amber-100 to-yellow-100 rounded-full flex items-center justify-center mb-6">
-                            <i class="fa-solid fa-trophy text-5xl text-amber-500"></i>
-                        </div>
-                        <h2 class="text-3xl font-bold text-gray-800">Cek Status Undian Anda</h2>
-                        <p class="text-gray-600 mt-2">Masukkan nomor token Anda untuk melihat apakah Anda pemenangnya.
-                        </p>
-                        <form action="{{ route('lottery.check') }}" method="GET" class="mt-8 max-w-lg mx-auto flex">
-                            <input type="text" name="token" value="{{ $searchedToken }}"
-                                placeholder="Contoh: MJE-000001"
-                                class="flex-grow px-4 py-3 border border-gray-300 rounded-l-lg shadow-sm focus:ring-sky-500 focus:border-sky-500 text-lg">
-                            <button type="submit"
-                                class="bg-gray-900 text-white font-bold py-3 px-6 rounded-r-lg hover:bg-gray-700 transition-all duration-300">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                                <span class="ml-2 hidden sm:inline">Cek Token</span>
-                            </button>
-                        </form>
-                    </div>
 
-                    @if ($searchResult === 'win')
-                        <div
-                            class="mt-8 bg-green-50 border-l-4 border-green-400 text-green-800 p-6 rounded-lg shadow-lg text-center">
-                            <h3 class="text-2xl font-bold">SELAMAT! ANDA MENANG!</h3>
-                            <p class="mt-2">Token <strong>{{ $searchedToken }}</strong> terdaftar sebagai pemenang.
-                                Silakan hubungi panitia untuk informasi lebih lanjut.</p>
-                        </div>
-                    @elseif($searchResult === 'lose')
-                        <div
-                            class="mt-8 bg-amber-50 border-l-4 border-amber-400 text-amber-800 p-6 rounded-lg shadow-lg text-center">
-                            <h3 class="text-2xl font-bold">MOHON MAAF, ANDA BELUM BERUNTUNG</h3>
-                            <p class="mt-2">Token <strong>{{ $searchedToken }}</strong> tidak terdaftar sebagai
-                                pemenang. Terima kasih atas partisipasi Anda!</p>
-                        </div>
-                    @endif
+                    <!-- Right Content Panel -->
+                    <div class="lg:col-span-8 p-5 sm:p-7 lg:p-8 flex flex-col justify-center">
+                        @if (!$isDrawTime)
+                            <div class="text-center py-6 sm:py-10">
+                                <div class="mx-auto w-16 h-16 bg-sky-50 border border-sky-100 rounded-2xl flex items-center justify-center mb-5 text-sky-600">
+                                    <i class="fa-solid fa-clock text-3xl"></i>
+                                </div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Pengundian Akan Segera Dimulai</h2>
+                                <p class="text-slate-500 text-sm sm:text-base mt-2 max-w-lg mx-auto leading-relaxed">
+                                    Daftar pemenang akan diumumkan setelah rangkaian acara berakhir. Pastikan Anda sudah melakukan presensi di Jogja Expo Center!
+                                </p>
+                                <div class="mt-6 inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 bg-slate-50 border border-slate-200 px-6 py-4 rounded-2xl">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pengumuman Pada</span>
+                                    <span class="text-lg sm:text-xl font-extrabold text-sky-600">{{ $drawTime->format('d F Y, H:i') }} WIB</span>
+                                </div>
+                            </div>
+                        @else
+                            <div class="border-b border-slate-100 pb-4 mb-6">
+                                <h2 class="text-lg sm:text-xl font-bold text-slate-900">Verifikasi Token &amp; PIN Pendaftaran</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Masukkan nomor token unik dan PIN/Password Anda untuk melihat hasil undian.</p>
+                            </div>
 
-                    <div class="mt-16">
-                        <div class="text-center mb-12">
-                            <h2 class="text-4xl font-bold text-gray-800 mb-4">Daftar Pemenang Doorprize</h2>
-                            <p class="text-xl text-gray-600">Selamat kepada para pemenang yang beruntung!</p>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            @forelse ($winners as $winner)
-                                <div class="bg-white p-6 rounded-2xl shadow-lg winner-card">
-                                    <div class="flex items-center space-x-4">
-                                        <div
-                                            class="bg-gradient-to-br from-amber-400 to-yellow-400 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-md">
-                                            <i class="fa-solid fa-award fa-2x"></i>
-                                        </div>
-                                        <div>
-                                            <p class="font-bold text-lg text-gray-800">
-                                                {{ Str::mask($winner->attendee->name, '*', 3, -1) }}</p>
-                                            <p class="text-sm text-gray-500">{{ $winner->attendee->regency }}</p>
+                            <form action="{{ route('lottery.check') }}" method="GET" class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="lottery_token" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor Token <span class="text-red-500">*</span></label>
+                                        <div class="relative">
+                                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                <i class="fa-solid fa-ticket text-xs"></i>
+                                            </span>
+                                            <input type="text" id="lottery_token" name="token" value="{{ $searchedToken }}" required
+                                                placeholder="Contoh: MJE-0000001"
+                                                class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
                                         </div>
                                     </div>
-                                    <div class="mt-4 border-t pt-4 text-sm text-gray-600">
-                                        <p class="font-semibold">Memenangkan: <span
-                                                class="text-sky-600">{{ $winner->prize->name }}</span></p>
-                                        <p class="text-xs text-gray-400 mt-1">Diundi pada:
-                                            {{ $winner->drawn_at->format('d M Y') }}</p>
+
+                                    <div>
+                                        <label for="lottery_pin" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN / Password Tiket <span class="text-red-500">*</span></label>
+                                        <div class="relative">
+                                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                <i class="fa-solid fa-lock text-xs"></i>
+                                            </span>
+                                            <input type="password" id="lottery_pin" name="pin" required minlength="6"
+                                                placeholder="Masukkan PIN pendaftaran"
+                                                class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                                    <p class="text-[11px] text-slate-500">
+                                        <i class="fa-solid fa-shield-halved text-sky-600 mr-1"></i>
+                                        PIN melindungi privasi status undian peserta.
+                                    </p>
+                                    <button type="submit"
+                                        class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-7 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-sm transition-colors">
+                                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                        <span>Cek Status Undian</span>
+                                    </button>
+                                </div>
+                            </form>
+
+                            @if (!empty($pinError))
+                                <div class="mt-5 bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2.5">
+                                    <i class="fa-solid fa-lock text-amber-600 shrink-0"></i>
+                                    <span>{{ $pinError }}</span>
+                                </div>
+                            @elseif ($searchResult === 'win')
+                                <div class="mt-6 bg-emerald-50 border border-emerald-200 text-emerald-900 p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row items-center gap-4">
+                                    <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-trophy text-2xl"></i>
+                                    </div>
+                                    <div class="text-center sm:text-left">
+                                        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-700">Selamat! Anda Menang</span>
+                                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+                                            {{ $matchedWinner?->prize?->name ?? 'Hadiah Doorprize MJE #4' }}
+                                        </h3>
+                                        <p class="text-xs sm:text-sm text-emerald-800 mt-1">
+                                            Token <strong class="font-mono">{{ $searchedToken }}</strong> terdaftar sebagai pemenang. Silakan hubungi meja panitia dengan membawa e-tiket Anda.
+                                        </p>
+                                    </div>
+                                </div>
+                            @elseif ($searchResult === 'lose')
+                                <div class="mt-6 bg-slate-50 border border-slate-200 text-slate-800 p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row items-center gap-4">
+                                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-ticket text-xl"></i>
+                                    </div>
+                                    <div class="text-center sm:text-left">
+                                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Mohon Maaf, Belum Beruntung</h3>
+                                        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                                            Token <strong class="font-mono">{{ $searchedToken }}</strong> belum terdaftar sebagai pemenang undian. Terima kasih atas partisipasi Anda di MJE #4!
+                                        </p>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
+                    </div>
+                </div>
+
+                @if ($isDrawTime)
+                    <!-- Daftar Pemenang Doorprize -->
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-widest text-sky-600">Pengumuman Resmi</span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Daftar Pemenang Doorprize</h2>
+                            </div>
+                            <span class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600 self-start sm:self-auto">
+                                <i class="fa-solid fa-award text-amber-500 mr-1.5"></i>{{ $winners->count() }} Pemenang Terverifikasi
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            @forelse ($winners as $winner)
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-sky-300 transition-colors">
+                                    <div class="flex items-center space-x-3.5">
+                                        <div class="bg-amber-100 text-amber-600 rounded-xl w-12 h-12 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-award text-xl"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-base text-slate-900 truncate">
+                                                {{ $winner->attendee ? Str::mask($winner->attendee->name, '*', 3, -1) : '-' }}
+                                            </p>
+                                            <p class="text-xs text-slate-500 truncate">{{ $winner->attendee?->regency ?? '-' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                                        <span class="font-bold text-sky-700 bg-sky-50 border border-sky-100 px-2.5 py-1 rounded-lg truncate">
+                                            {{ $winner->prize?->name ?? 'Doorprize' }}
+                                        </span>
+                                        <span class="text-slate-400 shrink-0">
+                                            {{ $winner->drawn_at ? $winner->drawn_at->format('d M Y') : '' }}
+                                        </span>
                                     </div>
                                 </div>
                             @empty
-                                <div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-12">
-                                    <i class="fa-solid fa-box-open text-6xl text-gray-300 mb-4"></i>
-                                    <p class="text-xl text-gray-500">Belum ada pemenang yang diundi.</p>
+                                <div class="col-span-1 md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-dashed border-slate-300 text-center py-12 px-4">
+                                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                                        <i class="fa-solid fa-box-open text-2xl"></i>
+                                    </div>
+                                    <p class="text-base font-bold text-slate-700">Belum ada pemenang yang diumumkan</p>
+                                    <p class="text-xs text-slate-500 mt-1">Daftar pemenang akan muncul secara otomatis setelah pengundian selesai.</p>
                                 </div>
                             @endforelse
                         </div>

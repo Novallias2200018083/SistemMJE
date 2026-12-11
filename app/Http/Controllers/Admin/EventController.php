@@ -43,7 +43,7 @@ class EventController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'location' => 'required|string|max:255',
@@ -52,7 +52,7 @@ class EventController extends Controller
             'end_time' => 'required|date|after:start_time',
         ]);
 
-        Event::create($request->all());
+        Event::create($validated);
         return redirect()->route('admin.events.index')->with('success', 'Event baru berhasil ditambahkan.');
     }
 
@@ -69,7 +69,7 @@ class EventController extends Controller
      */
     public function update(Request $request, Event $event)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'location' => 'required|string|max:255',
@@ -78,7 +78,7 @@ class EventController extends Controller
             'end_time' => 'required|date|after:start_time',
         ]);
 
-        $event->update($request->all());
+        $event->update($validated);
         return redirect()->route('admin.events.index')->with('success', 'Event berhasil diperbarui.');
     }
 

@@ -43,7 +43,7 @@
                         <select id="category" name="category" required class="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-sky-500 focus:border-sky-500">
                             {{-- Menggunakan $categories dari controller --}}
                             @foreach ($categories as $cat)
-                                <option value="{{ $cat }}" {{ old('category') == $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                                <option value="{{ $cat }}" {{ old('category') == $cat ? 'selected' : '' }}>{{ config('event.categories')[$cat] ?? ucfirst($cat) }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -21,14 +21,14 @@ class NewsController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|max:255',
             'description' => 'required',
             'embed_url' => 'nullable|string',
             'image_url' => 'nullable|url',
         ]);
 
-        News::create($request->all());
+        News::create($validated);
 
         return redirect()->route('admin.newslatter.index')
             ->with('success', 'Berita berhasil ditambahkan.');
@@ -41,14 +41,14 @@ class NewsController extends Controller
 
     public function update(Request $request, News $newslatter)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|max:255',
             'description' => 'required',
             'embed_url' => 'nullable|string',
             'image_url' => 'nullable|url',
         ]);
 
-        $newslatter->update($request->all());
+        $newslatter->update($validated);
 
         return redirect()->route('admin.newslatter.index')
             ->with('success', 'Berita berhasil diperbarui.');

@@ -25,6 +25,8 @@ class LotteryWinner extends Model
      */
     protected $casts = [
         'drawn_at' => 'datetime',
+        'is_claimed' => 'boolean',
+        'claimed' => 'boolean',
     ];
 
     /**

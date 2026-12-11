@@ -13,6 +13,11 @@ class Attendance extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'day' => 'integer',
+        'attended_at' => 'datetime',
+    ];
+
     /**
      * Get the attendee that owns the attendance record.
      */

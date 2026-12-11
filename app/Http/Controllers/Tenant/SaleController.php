@@ -14,12 +14,12 @@ use Illuminate\Support\Facades\Storage; // <-- Jangan lupa tambahkan ini
 
 class SaleController extends Controller
 {
-    // Definisikan tanggal event di sini agar mudah diubah
-    private $eventDates = [
-        1 => '2025-09-12',
-        2 => '2025-09-13',
-        3 => '2025-09-14',
-    ];
+    private array $eventDates;
+
+    public function __construct()
+    {
+        $this->eventDates = config('event.dates');
+    }
 
     // BARU (Perbaikan)
     public function index()
@@ -238,10 +238,9 @@ class SaleController extends Controller
     // ===== METHOD BARU UNTUK MELIHAT DETAIL =====
     public function show(Sale $sale)
     {
-        // // Otorisasi: Pastikan tenan hanya bisa melihat transaksinya sendiri
-        // if (Auth::user()->tenant->id !== $sale->tenant_id) {
-        //     abort(403, 'AKSI TIDAK DIIZINKAN');
-        // }
+        if (!Auth::user()->tenant || Auth::user()->tenant->id !== $sale->tenant_id) {
+            abort(403, 'AKSI TIDAK DIIZINKAN');
+        }
 
         return view('tenant.sales.show', compact('sale'));
     }
@@ -249,10 +248,9 @@ class SaleController extends Controller
     // ===== METHOD BARU UNTUK MENAMPILKAN FORM EDIT =====
      public function edit(Sale $sale)
     {
-        // // Otorisasi
-        // if (Auth::user()->tenant->id !== $sale->tenant_id) {
-        //     abort(403, 'AKSI TIDAK DIIZINKAN');
-        // }
+        if (!Auth::user()->tenant || Auth::user()->tenant->id !== $sale->tenant_id) {
+            abort(403, 'AKSI TIDAK DIIZINKAN');
+        }
 
         // Cari tahu 'day' (1, 2, atau 3) dari tanggal penjualan
         $saleDate = \Carbon\Carbon::parse($sale->sale_date)->toDateString();
@@ -269,37 +267,40 @@ class SaleController extends Controller
 
     public function update(Request $request, Sale $sale)
     {
-        // // Otorisasi
-        // if (Auth::user()->tenant->id !== $sale->tenant_id) {
-        //     abort(403, 'AKSI TIDAK DIIZINKAN');
-        // }
-        
+        if (!Auth::user()->tenant || Auth::user()->tenant->id !== $sale->tenant_id) {
+            abort(403, 'AKSI TIDAK DIIZINKAN');
+        }
+
         $tenant = $sale->tenant;
-        $saleDate = $this->eventDates[$request->day];
+
+        // Validasi terlebih dahulu sebelum mengakses $this->eventDates[$request->day]
+        if ($tenant->sales_input_method === 'total') {
+            $validated = $request->validate([
+                'day' => 'required|integer|in:1,2,3',
+                'amount' => 'required|numeric|min:0',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            ]);
+        } else {
+            $validated = $request->validate([
+                'day' => 'required|integer|in:1,2,3',
+                'products' => 'required|array|min:1',
+                'products.*.name' => 'required|string|max:255',
+                'products.*.quantity' => 'required|integer|min:1',
+                'products.*.price' => 'required|numeric|min:0',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            ]);
+        }
+
+        $saleDate = $this->eventDates[$validated['day']];
 
         // **LOGIKA BARU:** Proses update berdasarkan metode input
-        DB::transaction(function () use ($request, $sale, $tenant, $saleDate) {
+        DB::transaction(function () use ($request, $sale, $tenant, $saleDate, $validated) {
             // Jika metodenya TOTAL
             if ($tenant->sales_input_method === 'total') {
-                $validated = $request->validate([
-                    'day' => 'required|integer|in:1,2,3',
-                    'amount' => 'required|numeric|min:0',
-                    'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                ]);
-
                 $sale->amount = $validated['amount'];
             } 
             // Jika metodenya DETAIL
             else {
-                $validated = $request->validate([
-                    'day' => 'required|integer|in:1,2,3',
-                    'products' => 'required|array|min:1',
-                    'products.*.name' => 'required|string|max:255',
-                    'products.*.quantity' => 'required|integer|min:1',
-                    'products.*.price' => 'required|numeric|min:0',
-                    'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                ]);
-
                 $totalAmount = collect($validated['products'])->sum(fn($p) => $p['quantity'] * $p['price']);
                 $sale->amount = $totalAmount;
 
@@ -334,10 +335,9 @@ class SaleController extends Controller
     // ===== METHOD BARU UNTUK MENGHAPUS TRANSAKSI =====
     public function destroy(Sale $sale)
     {
-        // // Otorisasi
-        // if (Auth::user()->tenant->id !== $sale->tenant_id) {
-        //     abort(403, 'AKSI TIDAK DIIZINKAN');
-        // }
+        if (!Auth::user()->tenant || Auth::user()->tenant->id !== $sale->tenant_id) {
+            abort(403, 'AKSI TIDAK DIIZINKAN');
+        }
 
         DB::transaction(function () use ($sale) {
             // Hapus gambar dari storage jika ada

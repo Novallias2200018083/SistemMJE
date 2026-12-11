@@ -38,7 +38,7 @@
                         @foreach ($categories as $category)
                             <option value="{{ $category }}"
                                 {{ old('category', $tenan->category) == $category ? 'selected' : '' }}>
-                                {{ ucfirst($category) }}
+                                {{ config('event.categories')[$category] ?? ucfirst($category) }}
                             </option>
                         @endforeach
                     </select>

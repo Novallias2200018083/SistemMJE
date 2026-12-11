@@ -800,237 +800,283 @@
 </head>
 
 <body class="antialiased">
+    @include('public.partials.header')
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <header class="flex justify-between items-center py-6 relative z-10">
-            <div class="flex items-center space-x-3">
-                <div class="p-3 rounded-xl shadow-md">
-                    <img src="{{ asset('mjelogo.png') }}" alt="MJELogo" class="w-6 h-6 object-contain">
-                </div>
-                <a href="{{ route('home') }}" class="font-bold text-xl">
-                    <span class="logo-text">Muhammadiyah</span><br>
-                    <span class="text-amber-500">Jogja Expo 2025</span>
-                </a>
-            </div>
 
-            <nav class="hidden md:flex items-center space-x-6 text-gray-600">
-                <a href="{{ route('home') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-house mr-2"></i>Beranda</a>
-                <a href="{{ route('event.register.form') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-calendar-check mr-2"></i>Pendaftaran</a>
-                <a href="{{ route('ticket.find') }}"
-                    class="bg-gray-900 text-white px-5 py-3 rounded-xl font-semibold shadow-lg hover:bg-gray-800 transition-all duration-300"><i
-                        class="fa-solid fa-print mr-2"></i>Cetak Tiket</a>
-                <a href="{{ route('lottery.check') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-ticket mr-2"></i>Cek Undian</a>
-                <a href="{{ route('news.index') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300">
-                    <i class="fa-solid fa-newspaper fa-fw mr-3"></i>Portal Berita
-                </a>
-
-            </nav>
-            <div class="hidden md:flex items-center space-x-4">
-                <a href="{{ route('login') }}"
-                    class="px-6 py-3 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-500 hover:text-white transition-all duration-300">Portal
-                    Tenan</a>
-            </div>
-
-            <div class="md:hidden">
-                <button id="mobile-menu-button" class="text-gray-800 hover:text-sky-600 focus:outline-none">
-                    <i class="fa-solid fa-bars text-2xl"></i>
-                </button>
-            </div>
-        </header>
-
-        <div id="mobile-menu"
-            class="hidden md:hidden bg-white rounded-2xl shadow-lg mt-2 absolute top-24 left-4 right-4 z-20">
-            <nav class="flex flex-col p-6 space-y-5">
-                <a href="{{ route('home') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-house fa-fw mr-3"></i>Beranda</a>
-                <a href="{{ route('event.register.form') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-calendar-check fa-fw mr-3"></i>Pendaftaran</a>
-                <a href="{{ route('ticket.find') }}"
-                    class="text-gray-700 bg-sky-50 text-sky-600 font-semibold px-4 py-3 rounded-lg"><i
-                        class="fa-solid fa-print fa-fw mr-3"></i>Cetak Tiket</a>
-                <a href="{{ route('lottery.check') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-ticket fa-fw mr-3"></i>Cek Undian</a>
-                <a href="{{ route('news.index') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300">
-                    <i class="fa-solid fa-newspaper fa-fw mr-3"></i>Portal Berita
-                </a>
-                <hr class="border-gray-200 my-3">
-                <a href="{{ route('login') }}"
-                    class="w-full text-center px-6 py-3 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-500 hover:text-white transition-all duration-300">Portal
-                    Tenan</a>
-            </nav>
-        </div>
-
-        <main class="my-12">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center mb-10">
-                    <h1
-                        class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 flex items-center justify-center gap-3">
-                        <i class="fa-solid fa-print text-sky-500"></i> Tiket
-                    </h1>
-                    <p class="text-base sm:text-lg text-gray-600 mt-2 max-w-2xl mx-auto">
-                        Masukkan token, nomor HP, atau nama Anda untuk mendownload tiket peserta.
-                    </p>
-                </div>
-
-                {{-- Search Data Peserta --}}
-                <div class="bg-white p-5 sm:p-8 rounded-2xl shadow-lg border border-gray-200">
-                    <div class="sm:flex justify-between items-start mb-6">
+        <main class="my-6 sm:my-10">
+            <div class="max-w-5xl mx-auto space-y-6">
+                <!-- Main Two-Panel Card (Solid, Compact, Clean) -->
+                <div class="bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+                    <!-- Left Dark Sidebar -->
+                    <div class="lg:col-span-4 bg-slate-900 text-white p-6 sm:p-7 lg:p-8 flex flex-col justify-between">
                         <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-gray-800 flex items-center gap-2">
-                                <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
-                                Cari Data Peserta
-                            </h2>
-                            <p class="text-gray-500 text-sm mt-1">Gunakan token, nomor HP, atau nama yang terdaftar.</p>
+                            <div class="flex items-center space-x-3 mb-5">
+                                <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
+                                    <img src="{{ asset('mjelogo.png') }}" alt="MJE Logo" class="w-full h-full object-contain">
+                                </div>
+                                <div class="leading-tight">
+                                    <span class="block text-[11px] font-bold uppercase tracking-widest text-amber-400">E-Tiket Peserta</span>
+                                    <span class="block text-xs font-semibold text-slate-300">MJE #4 • 2025</span>
+                                </div>
+                            </div>
+
+                            <h1 class="text-2xl sm:text-[1.7rem] font-extrabold leading-tight tracking-tight">
+                                Cetak &amp; <span class="text-sky-400">Unduh Tiket</span>
+                            </h1>
+                            <p class="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed">
+                                Temukan kembali e-tiket QR Anda dengan mudah menggunakan token, nomor HP, atau nama lengkap.
+                            </p>
+
+                            <div class="hidden lg:block mt-6 pt-6 border-t border-slate-800 space-y-3.5">
+                                <div class="flex items-start space-x-3">
+                                    <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-sky-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-ticket text-xs"></i>
+                                    </span>
+                                    <div class="leading-snug">
+                                        <p class="text-sm font-semibold text-white">Cari via Token</p>
+                                        <p class="text-xs text-slate-400 mt-0.5">Contoh format: MJE-0000001</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-3">
+                                    <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-phone text-xs"></i>
+                                    </span>
+                                    <div class="leading-snug">
+                                        <p class="text-sm font-semibold text-white">Cari via Nomor HP</p>
+                                        <p class="text-xs text-slate-400 mt-0.5">Menampilkan semua tiket terdaftar</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <!-- Tabs scroll di mobile -->
-                        <div
-                            class="flex-shrink-0 mt-4 sm:mt-0 p-1 bg-gray-100 rounded-xl flex space-x-1 overflow-x-auto justify-between">
-                            <button data-tab="token"
-                                class="tab-button py-2 px-4 sm:px-5 rounded-lg font-semibold text-sm whitespace-nowrap">
-                                <i class="fa-solid fa-ticket mr-2 opacity-80"></i> Token
-                            </button>
-                            <button data-tab="hp"
-                                class="tab-button py-2 px-4 sm:px-5 rounded-lg font-semibold text-sm whitespace-nowrap">
-                                <i class="fa-solid fa-phone mr-2 opacity-80"></i> No. HP
-                            </button>
-                            <button data-tab="nama"
-                                class="tab-button py-2 px-4 sm:px-5 rounded-lg font-semibold text-sm whitespace-nowrap">
-                                <i class="fa-solid fa-user mr-2 opacity-80"></i> Nama
-                            </button>
+                        <div class="mt-6 lg:mt-8 bg-slate-800 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                <i class="fa-solid fa-headset text-amber-400 mr-1.5"></i>
+                                Kendala tiket? Hubungi panitia di <span class="font-semibold text-white">+62 274 xxx xxxx</span>
+                            </p>
+                            <div class="pt-3 border-t border-slate-700/80 flex items-center justify-between gap-2">
+                                <span class="text-[11px] text-slate-400">Belum terdaftar?</span>
+                                <a href="{{ route('event.register.form') }}"
+                                    class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-slate-700 hover:bg-sky-600 text-white text-xs font-semibold rounded-lg transition-colors">
+                                    <i class="fa-solid fa-user-plus text-[10px]"></i>
+                                    <span>Daftar Gratis</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Form responsif -->
-                    <div>
-                        <form id="token" data-tab-content method="GET" action="{{ route('ticket.find') }}">
-                            <label for="token_query" class="block text-sm font-medium text-gray-700 mb-2">Token
-                                Peserta</label>
-                            <div class="flex flex-col sm:flex-row">
-                                <input type="text" name="token_query" id="token_query"
-                                    value="{{ $search_type === 'token' ? $query ?? '' : '' }}"
-                                    placeholder="Contoh: MJE123456"
-                                    class="flex-grow w-full px-4 py-3 border border-gray-300 rounded-t-lg sm:rounded-l-lg sm:rounded-tr-none shadow-sm focus:ring-sky-500 focus:border-sky-500 text-base">
-                                <button type="submit"
-                                    class="bg-gray-800 text-white font-bold py-3 px-5 rounded-b-lg sm:rounded-r-lg sm:rounded-bl-none hover:bg-gray-700 transition-all">
-                                    <i class="fa-solid fa-search"></i>
-                                </button>
-                            </div>
-                        </form>
+                    <!-- Right Search & Results Panel -->
+                    <div class="lg:col-span-8 p-5 sm:p-7 lg:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                                <div>
+                                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">Cari Data Peserta</h2>
+                                    <p class="text-xs text-slate-500 mt-0.5">Pilih metode pencarian di samping lalu masukkan data Anda.</p>
+                                </div>
 
-                        <!-- Form HP -->
-                        <form id="hp" data-tab-content method="GET" action="{{ route('ticket.find') }}">
-                            <label for="hp_query" class="block text-sm font-medium text-gray-700 mb-2">Nomor
-                                HP</label>
-                            <div class="flex flex-col sm:flex-row">
-                                <input type="tel" name="hp_query" id="hp_query"
-                                    value="{{ $search_type === 'hp' ? $query ?? '' : '' }}"
-                                    placeholder="Contoh: 081234567890"
-                                    class="flex-grow w-full px-4 py-3 border border-gray-300 rounded-t-lg sm:rounded-l-lg sm:rounded-tr-none shadow-sm focus:ring-sky-500 focus:border-sky-500 text-base">
-                                <button type="submit"
-                                    class="bg-gray-800 text-white font-bold py-3 px-5 rounded-b-lg sm:rounded-r-lg sm:rounded-bl-none hover:bg-gray-700 transition-all">
-                                    <i class="fa-solid fa-search"></i>
-                                </button>
+                                <!-- Segmented Method Tabs -->
+                                <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/70 shrink-0">
+                                    <button type="button" data-tab="token"
+                                        class="tab-button py-2 px-3 sm:px-4 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors focus:outline-none">
+                                        <i class="fa-solid fa-ticket mr-1.5"></i>Token
+                                    </button>
+                                    <button type="button" data-tab="hp"
+                                        class="tab-button py-2 px-3 sm:px-4 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors focus:outline-none">
+                                        <i class="fa-solid fa-phone mr-1.5"></i>No. HP
+                                    </button>
+                                    <button type="button" data-tab="nama"
+                                        class="tab-button py-2 px-3 sm:px-4 rounded-lg font-semibold text-xs sm:text-sm whitespace-nowrap transition-colors focus:outline-none">
+                                        <i class="fa-solid fa-user mr-1.5"></i>Nama
+                                    </button>
+                                </div>
                             </div>
-                        </form>
 
-                        <!-- Form Nama -->
-                        <form id="nama" data-tab-content method="GET" action="{{ route('ticket.find') }}">
-                            <label for="nama_query" class="block text-sm font-medium text-gray-700 mb-2">Nama
-                                Lengkap</label>
-                            <div class="flex flex-col sm:flex-row">
-                                <input type="text" name="nama_query" id="nama_query"
-                                    value="{{ $search_type === 'nama' ? $query ?? '' : '' }}"
-                                    placeholder="Masukkan nama lengkap Anda..."
-                                    class="flex-grow w-full px-4 py-3 border border-gray-300 rounded-t-lg sm:rounded-l-lg sm:rounded-tr-none shadow-sm focus:ring-sky-500 focus:border-sky-500 text-base">
-                                <button type="submit"
-                                    class="bg-gray-800 text-white font-bold py-3 px-5 rounded-b-lg sm:rounded-r-lg sm:rounded-bl-none hover:bg-gray-700 transition-all">
-                                    <i class="fa-solid fa-search"></i>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Hasil pencarian -->
-                @if (isset($query) && !empty($query))
-                    <div class="mt-10">
-                        @if ($attendees->isNotEmpty())
-                            <h3 class="text-lg sm:text-xl font-semibold text-gray-700 mb-4">
-                                Hasil pencarian untuk "<span class="text-sky-600">{{ $query }}</span>":
-                            </h3>
-                            <div class="space-y-4">
-                                @foreach ($attendees as $attendee)
-                                    <div
-                                        class="bg-white p-5 sm:p-6 rounded-xl shadow-lg border border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                                        <div class="flex items-center gap-3 sm:gap-4">
-                                            <i class="fa-solid fa-user-check text-xl sm:text-2xl text-green-500"></i>
-                                            <div>
-                                                <p class="font-bold text-base sm:text-lg text-gray-800">
-                                                    {{ $attendee->name }}</p>
-                                                <p class="text-xs sm:text-sm text-gray-500">
-                                                    Token: <span
-                                                        class="font-mono bg-gray-100 px-2 py-1 rounded">{{ $attendee->token }}</span>
-                                                </p>
+                            <!-- Search Forms -->
+                            <div>
+                                <form id="token" data-tab-content method="GET" action="{{ route('ticket.find') }}" class="space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label for="token_query" class="block text-xs font-semibold text-slate-700 mb-1.5">Token Peserta <span class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <i class="fa-solid fa-ticket text-xs"></i>
+                                                </span>
+                                                <input type="text" name="token_query" id="token_query" required
+                                                    value="{{ $search_type === 'token' ? $query ?? '' : '' }}"
+                                                    placeholder="Contoh: MJE-0000001"
+                                                    class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
                                             </div>
                                         </div>
-                                        <a href="{{ route('ticket.download', $attendee->token) }}"
-                                            class="w-full sm:w-auto text-center bg-sky-500 text-white font-bold py-2 px-5 rounded-lg hover:bg-sky-600 transition-all duration-300 whitespace-nowrap">
-                                            <i class="fa-solid fa-download mr-2"></i> Unduh Tiket
-                                        </a>
+                                        <div>
+                                            <label for="token_pin_query" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN / Password Tiket <span class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <i class="fa-solid fa-lock text-xs"></i>
+                                                </span>
+                                                <input type="password" name="pin_query" id="token_pin_query" required minlength="6"
+                                                    placeholder="Masukkan PIN pendaftaran"
+                                                    class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
+                                            </div>
+                                        </div>
                                     </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="bg-white text-center p-8 rounded-2xl shadow-lg border border-gray-200">
-                                <i class="fa-solid fa-magnifying-glass-minus fa-3x text-amber-500 mb-4"></i>
-                                <h3 class="text-xl sm:text-2xl font-bold text-gray-800">Data Tidak Ditemukan</h3>
-                                <p class="text-gray-600 mt-2">
-                                    Peserta dengan data "<span class="font-semibold">{{ $query }}</span>" tidak
-                                    ditemukan.
-                                    Pastikan data yang Anda masukkan benar.
-                                </p>
-                            </div>
-                        @endif
-                    </div>
-                @endif
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <p class="text-[11px] text-slate-500"><i class="fa-solid fa-shield-halved text-sky-600 mr-1"></i>Wajib masukkan PIN yang dibuat saat mendaftar.</p>
+                                        <button type="submit"
+                                            class="inline-flex items-center justify-center space-x-2 px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-sm transition-colors shrink-0">
+                                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                            <span>Cari Tiket</span>
+                                        </button>
+                                    </div>
+                                </form>
 
-                <!-- Bantuan -->
-                <div class="mt-16 text-center">
-                    <h2 class="text-xl sm:text-2xl font-bold text-gray-800">Butuh Bantuan?</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6 max-w-2xl mx-auto">
-                        <div class="bg-white p-5 sm:p-6 rounded-xl border border-gray-200 shadow-lg text-left">
-                            <p class="font-bold text-base sm:text-lg flex items-center gap-2">
-                                <i class="fa-solid fa-user-plus text-sky-500"></i> Belum Terdaftar?
-                            </p>
-                            <p class="text-gray-600 mt-1 text-sm sm:text-base">
-                                Silakan daftar terlebih dahulu melalui halaman pendaftaran.
-                            </p>
-                            <a href="{{ route('event.register.form') }}"
-                                class="text-sky-600 font-semibold mt-3 inline-block hover:underline text-sm sm:text-base">
-                                Ke Halaman Pendaftaran &rarr;
-                            </a>
-                        </div>
-                        <div class="bg-white p-5 sm:p-6 rounded-xl border border-gray-200 shadow-lg text-left">
-                            <p class="font-bold text-base sm:text-lg flex items-center gap-2">
-                                <i class="fa-solid fa-headset text-sky-500"></i> Mengalami Kendala?
-                            </p>
-                            <p class="text-gray-600 mt-1 text-sm sm:text-base">
-                                Jika masih mengalami kendala, hubungi panitia kami.
-                            </p>
-                            <p class="text-sky-600 font-semibold mt-3 inline-block text-sm sm:text-base">
-                                Call Center: +62 274 xxx xxxx
-                            </p>
+                                <form id="hp" data-tab-content method="GET" action="{{ route('ticket.find') }}" class="space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label for="hp_query" class="block text-xs font-semibold text-slate-700 mb-1.5">Nomor HP / WhatsApp <span class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <i class="fa-solid fa-phone text-xs"></i>
+                                                </span>
+                                                <input type="tel" name="hp_query" id="hp_query" required
+                                                    value="{{ $search_type === 'hp' ? $query ?? '' : '' }}"
+                                                    placeholder="Contoh: 081234567890"
+                                                    class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="hp_pin_query" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN / Password Tiket <span class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <i class="fa-solid fa-lock text-xs"></i>
+                                                </span>
+                                                <input type="password" name="pin_query" id="hp_pin_query" required minlength="6"
+                                                    placeholder="Masukkan PIN pendaftaran"
+                                                    class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <p class="text-[11px] text-slate-500"><i class="fa-solid fa-shield-halved text-sky-600 mr-1"></i>Wajib masukkan PIN yang dibuat saat mendaftar.</p>
+                                        <button type="submit"
+                                            class="inline-flex items-center justify-center space-x-2 px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-sm transition-colors shrink-0">
+                                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                            <span>Cari Tiket</span>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <form id="nama" data-tab-content method="GET" action="{{ route('ticket.find') }}" class="space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label for="nama_query" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <i class="fa-regular fa-user text-xs"></i>
+                                                </span>
+                                                <input type="text" name="nama_query" id="nama_query" required
+                                                    value="{{ $search_type === 'nama' ? $query ?? '' : '' }}"
+                                                    placeholder="Masukkan nama lengkap Anda..."
+                                                    class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="nama_pin_query" class="block text-xs font-semibold text-slate-700 mb-1.5">PIN / Password Tiket <span class="text-red-500">*</span></label>
+                                            <div class="relative">
+                                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                                    <i class="fa-solid fa-lock text-xs"></i>
+                                                </span>
+                                                <input type="password" name="pin_query" id="nama_pin_query" required minlength="6"
+                                                    placeholder="Masukkan PIN pendaftaran"
+                                                    class="w-full pl-9 pr-4 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <p class="text-[11px] text-slate-500"><i class="fa-solid fa-shield-halved text-sky-600 mr-1"></i>Wajib masukkan PIN yang dibuat saat mendaftar.</p>
+                                        <button type="submit"
+                                            class="inline-flex items-center justify-center space-x-2 px-6 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm rounded-xl shadow-sm transition-colors shrink-0">
+                                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                            <span>Cari Tiket</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            @if (!empty($pin_error))
+                                <div class="mt-5 bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-2.5">
+                                    <i class="fa-solid fa-lock text-amber-600 shrink-0"></i>
+                                    <span>{{ $pin_error }}</span>
+                                </div>
+                            @endif
+
+                            <!-- Search Results -->
+                            @if (isset($query) && !empty($query) && empty($pin_error))
+                                <div class="mt-6 pt-6 border-t border-slate-100">
+                                    @if ($attendees->isNotEmpty())
+                                        <div class="flex items-center justify-between mb-3.5">
+                                            <h3 class="text-sm font-bold text-slate-800">
+                                                Ditemukan {{ $attendees->count() }} tiket untuk "<span class="text-sky-600">{{ $query }}</span>"
+                                            </h3>
+                                        </div>
+                                        <div class="space-y-3">
+                                            @foreach ($attendees as $attendee)
+                                                <div class="bg-slate-50 hover:bg-sky-50/40 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-colors">
+                                                    <div class="flex items-center gap-3.5 min-w-0">
+                                                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                                                            <i class="fa-solid fa-user-check"></i>
+                                                        </div>
+                                                        <div class="min-w-0">
+                                                            <p class="font-bold text-sm sm:text-base text-slate-900 truncate">{{ $attendee->name }}</p>
+                                                            <p class="text-xs text-slate-500 mt-0.5">
+                                                                Token: <span class="font-mono font-semibold text-slate-700 bg-white border border-slate-200 px-2 py-0.5 rounded-md">{{ $attendee->token }}</span>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                                                        <a href="{{ route('ticket.show', $attendee->token) }}"
+                                                            class="flex-1 sm:flex-none text-center px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl transition-colors whitespace-nowrap">
+                                                            <i class="fa-regular fa-eye mr-1.5"></i>Lihat
+                                                        </a>
+                                                        <a href="{{ route('ticket.download', $attendee->token) }}"
+                                                            class="flex-1 sm:flex-none text-center px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl transition-colors whitespace-nowrap">
+                                                            <i class="fa-solid fa-download mr-1.5"></i>Unduh PDF
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <div class="bg-slate-50 text-center p-6 rounded-2xl border border-dashed border-slate-300">
+                                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
+                                                <i class="fa-solid fa-magnifying-glass-minus text-lg"></i>
+                                            </div>
+                                            <h3 class="text-base font-bold text-slate-800">Data Tidak Ditemukan</h3>
+                                            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
+                                                Peserta dengan data "<span class="font-semibold text-slate-700">{{ $query }}</span>" belum terdaftar. Periksa kembali ejaan atau coba metode pencarian lain.
+                                            </p>
+                                        </div>
+                                    @endif
+                                </div>
+                            @else
+                                <div class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                                        <p class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                                            <i class="fa-solid fa-qrcode text-sky-600"></i>Siap Untuk Presensi
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                            Tunjukkan QR pada tiket PDF di meja registrasi JEC saat hari pelaksanaan.
+                                        </p>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                                        <p class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                                            <i class="fa-solid fa-gift text-amber-500"></i>Syarat Undian Doorprize
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                                            Simpan token unik Anda untuk mengecek hasil pengundian hadiah utama.
+                                        </p>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -1215,52 +1261,23 @@
 
             const backToTopButton = document.getElementById('backToTop');
 
-            // ===== START: Mobile Menu Toggle Functionality =====
-            const mobileMenuButton = document.getElementById('mobile-menu-button');
-            const mobileMenu = document.getElementById('mobile-menu');
-            const menuIcon = mobileMenuButton.querySelector('i');
-
-            mobileMenuButton.addEventListener('click', () => {
-                mobileMenu.classList.toggle('hidden');
-                if (mobileMenu.classList.contains('hidden')) {
-                    menuIcon.classList.remove('fa-times');
-                    menuIcon.classList.add('fa-bars');
-                } else {
-                    menuIcon.classList.remove('fa-bars');
-                    menuIcon.classList.add('fa-times');
-                }
-            });
-            // ===== END: Mobile Menu Toggle Functionality =====
-
-
-            // Add loading state to CTA buttons
-            document.querySelectorAll('a[href*="register"], a[href*="download"]').forEach(button => {
-                button.addEventListener('click', function() {
-                    const originalContent = this.innerHTML;
-                    this.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-3"></i>Loading...';
-
-                    // Reset after 2 seconds (simulate loading)
-                    setTimeout(() => {
-                        this.innerHTML = originalContent;
-                    }, 2000);
-                });
-            });
-
             // Back to top button functionality
-            window.addEventListener('scroll', () => {
-                if (window.pageYOffset > 300) {
-                    backToTopButton.classList.add('show');
-                } else {
-                    backToTopButton.classList.remove('show');
-                }
-            });
-
-            backToTopButton.addEventListener('click', () => {
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
+            if (backToTopButton) {
+                window.addEventListener('scroll', () => {
+                    if (window.pageYOffset > 300) {
+                        backToTopButton.classList.add('show');
+                    } else {
+                        backToTopButton.classList.remove('show');
+                    }
                 });
-            });
+
+                backToTopButton.addEventListener('click', () => {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            }
         });
     </script>
 </body>

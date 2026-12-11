@@ -10,6 +10,12 @@ class SaleDetail extends Model
     use HasFactory;
     protected $guarded = [];
 
+    protected $casts = [
+        'quantity' => 'integer',
+        'price' => 'decimal:2',
+        'total_price' => 'decimal:2',
+    ];
+
      // TAMBAHKAN METHOD RELASI INI
     public function sale()
     {

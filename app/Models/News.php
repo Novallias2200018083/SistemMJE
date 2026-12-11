@@ -10,5 +10,6 @@ class News extends Model
         'title',
         'description',
         'embed_url',
+        'image_url',
     ];
 }

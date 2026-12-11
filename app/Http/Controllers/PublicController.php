@@ -9,9 +9,11 @@ use App\Models\Sale;
 use App\Models\Event;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use App\Models\LotteryWinner;
 use App\Models\News;
+use App\Models\HeroBanner;
 
 class PublicController extends Controller
 {
@@ -35,7 +37,7 @@ class PublicController extends Controller
 
         // --- Tenan Terlaris per Kategori ---
         $topTenants = [];
-        $categories = ['makanan', 'multi_produk', 'pcr'];
+        $categories = array_keys(config('event.categories'));
         foreach ($categories as $category) {
             $topTenants[$category] = Tenant::where('category', $category)
                 ->join('sales', 'tenants.id', '=', 'sales.tenant_id')
@@ -48,6 +50,10 @@ class PublicController extends Controller
 
         // --- Ambil berita terbaru untuk homepage ---
         $news = News::latest()->get();
+        $heroBanners = HeroBanner::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
 
         return view('public.home', [
             'totalAttendees' => $totalAttendees,
@@ -56,48 +62,62 @@ class PublicController extends Controller
             'eventsByDay' => $eventsByDay, // Mengirim semua event yang sudah dikelompokkan
             'topTenants' => $topTenants,
             'news' => $news,
+            'heroBanners' => $heroBanners,
         ]);
 
     }
 
-public function lottery(Request $request)
-{
-    // Tentukan waktu pengundian (Hari terakhir event, jam 8 malam)
-    $drawTime = Carbon::create(2025, 8, 27, 20, 0, 0, 'Asia/Jakarta');
-    $now = Carbon::now('Asia/Jakarta');
+    public function lottery(Request $request)
+    {
+        // Tentukan waktu pengundian dari config
+        $drawTime = Carbon::parse(config('event.lottery_draw_time'), 'Asia/Jakarta');
+        $now = Carbon::now('Asia/Jakarta');
 
-    // Jika waktu sekarang belum mencapai waktu pengundian
-    if ($now->isBefore($drawTime)) {
-        return view('public.lottery', [
-            'isDrawTime' => false,
-            'drawTime' => $drawTime
-        ]);
-    }
-
-    // Jika sudah waktu pengundian, ambil hanya pemenang yang sudah diklaim
-    $winners = LotteryWinner::with('attendee')
-        ->where('is_claimed', true)
-        ->latest('drawn_at')
-        ->get();
-
-    $searchResult = null;
-    $searchedToken = $request->input('token');
-
-    // Logika pencarian token
-    if ($searchedToken) {
-        $isWinner = $winners->firstWhere('attendee.token', $searchedToken);
-        if ($isWinner) {
-            $searchResult = 'win';
-        } else {
-            $searchResult = 'lose';
+        // Jika waktu sekarang belum mencapai waktu pengundian
+        if ($now->isBefore($drawTime)) {
+            return view('public.lottery', [
+                'isDrawTime' => false,
+                'drawTime' => $drawTime,
+            ]);
         }
-    }
 
-    return view('public.lottery', [
-        'isDrawTime' => true,
-        'winners' => $winners,
-        'searchResult' => $searchResult,
-        'searchedToken' => $searchedToken
-    ]);
-}
+        // Jika sudah waktu pengundian, ambil pemenang yang sudah diklaim beserta relasi attendee & prize
+        $winners = LotteryWinner::with(['attendee', 'prize'])
+            ->where('is_claimed', true)
+            ->latest('drawn_at')
+            ->get();
+
+        $searchResult = null;
+        $pinError = null;
+        $matchedWinner = null;
+        $searchedToken = trim((string) $request->input('token', ''));
+        $pin = (string) $request->input('pin', '');
+
+        if ($searchedToken !== '') {
+            if ($pin === '') {
+                $pinError = 'PIN / Password pendaftaran wajib diisi untuk mengecek status undian.';
+            } else {
+                $attendee = Attendee::where('token', $searchedToken)->first();
+
+                if (!$attendee) {
+                    $pinError = 'Nomor token tidak ditemukan. Pastikan token yang Anda masukkan benar.';
+                } elseif (empty($attendee->ticket_pin) || !Hash::check($pin, $attendee->ticket_pin)) {
+                    $pinError = 'PIN / Password tidak cocok dengan nomor token tersebut.';
+                } else {
+                    $matchedWinner = $winners->firstWhere('attendee_id', $attendee->id);
+                    $searchResult = $matchedWinner ? 'win' : 'lose';
+                }
+            }
+        }
+
+        return view('public.lottery', [
+            'isDrawTime' => true,
+            'drawTime' => $drawTime,
+            'winners' => $winners,
+            'searchResult' => $searchResult,
+            'searchedToken' => $searchedToken,
+            'pinError' => $pinError,
+            'matchedWinner' => $matchedWinner,
+        ]);
+    }
 }

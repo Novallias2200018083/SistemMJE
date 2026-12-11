@@ -10,32 +10,21 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Illuminate\View\View;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\TenantSalesExport; // Pastikan Anda memiliki Export class ini
+use Spatie\Permission\Models\Role;
 
 class TenanController extends Controller
 {
     private function getTenantCategories(): array
     {
-        return [
-            'Makanan',
-            'Multi Produk',
-            'Ranting/Cabang (PCR/PCM)',
-        ];
+        return array_keys(config('event.categories'));
     }
     
-    // Metode helper baru untuk mendapatkan tanggal event
+    // Metode helper untuk mendapatkan tanggal event
     private function getEventDates(): array
     {
-        return [
-            1 => '2025-09-12',
-            2 => '2025-09-13',
-            3 => '2025-09-14',
-        ];
+        return config('event.dates');
     }
 
     public function index(Request $request)
@@ -83,14 +72,16 @@ class TenanController extends Controller
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'phone_number' => $validated['phone_number'],
                 'password' => Hash::make($validated['password']),
+                'role' => 'tenant',
             ]);
+            Role::firstOrCreate(['name' => 'tenant', 'guard_name' => 'web']);
             $user->assignRole('tenant');
 
             $user->tenant()->create([
                 'tenant_name' => $validated['tenant_name'],
                 'category' => $validated['category'],
+                'phone_number' => $validated['phone_number'],
                 'target_day_1' => $validated['target_day_1'] ?? 0,
                 'target_day_2' => $validated['target_day_2'] ?? 0,
                 'target_day_3' => $validated['target_day_3'] ?? 0,
@@ -117,10 +108,13 @@ class TenanController extends Controller
             ->with('details')
             ->whereBetween('sale_date', [$eventStartDate, $eventEndDate]);
 
-        // Filter berdasarkan hari
+        // Filter berdasarkan hari (validasi agar hanya 1, 2, 3 atau 'all')
         $selectedDay = $request->input('day', 'all');
-        if ($selectedDay !== 'all') {
+        if ($selectedDay !== 'all' && isset($eventDates[(int) $selectedDay])) {
+            $selectedDay = (int) $selectedDay;
             $query->whereDate('sale_date', $eventDates[$selectedDay]);
+        } else {
+            $selectedDay = 'all';
         }
 
         // Pencarian berdasarkan nama produk
@@ -156,16 +150,22 @@ class TenanController extends Controller
         $totalSales = $statsQuery->sum('amount');
         $totalTransactions = $statsQuery->count();
 
-        $salesPerDay = collect($eventDates)->map(function ($date, $dayNumber) use ($tenan) {
-            $dailySales = $tenan->sales()->whereDate('sale_date', $date)->sum('amount');
-            $dailyTransactions = $tenan->sales()->whereDate('sale_date', $date)->count();
-            $dailyTarget = $tenan->{'target_day_' . ($dayNumber)} ?? 0;
+        $dailyStats = $tenan->sales()
+            ->whereBetween('sale_date', [$eventStartDate, $eventEndDate])
+            ->selectRaw('DATE(sale_date) as date, SUM(amount) as total, COUNT(*) as transactions')
+            ->groupBy('date')
+            ->get()
+            ->keyBy('date');
+
+        $salesPerDay = collect($eventDates)->map(function ($date, $dayNumber) use ($tenan, $dailyStats) {
+            $stat = $dailyStats->get($date);
+            $dailyTarget = $tenan->{'target_day_' . $dayNumber} ?? 0;
             return [
                 'day_number' => $dayNumber,
                 'day_name' => Carbon::parse($date)->isoFormat('dddd'),
-                'total' => $dailySales,
+                'total' => $stat->total ?? 0,
                 'target' => $dailyTarget,
-                'transactions' => $dailyTransactions,
+                'transactions' => $stat->transactions ?? 0,
             ];
         });
 
@@ -178,7 +178,8 @@ class TenanController extends Controller
                                 ->selectRaw('tenant_id, SUM(amount) as total_sales')
                                 ->orderByDesc('total_sales')
                                 ->get();
-        $overallRank = $overallRankData->search(fn($item) => $item->tenant_id === $tenan->id) + 1;
+        $overallPosition = $overallRankData->search(fn($item) => $item->tenant_id === $tenan->id);
+        $overallRank = $overallPosition !== false ? $overallPosition + 1 : '-';
         $totalAllTenants = $overallRankData->count();
 
         $categoryRankData = Sale::join('tenants', 'sales.tenant_id', '=', 'tenants.id')
@@ -188,7 +189,8 @@ class TenanController extends Controller
                                 ->selectRaw('tenant_id, SUM(amount) as total_sales')
                                 ->orderByDesc('total_sales')
                                 ->get();
-        $categoryRank = $categoryRankData->search(fn($item) => $item->tenant_id === $tenan->id) + 1;
+        $categoryPosition = $categoryRankData->search(fn($item) => $item->tenant_id === $tenan->id);
+        $categoryRank = $categoryPosition !== false ? $categoryPosition + 1 : '-';
         $totalInCategory = $categoryRankData->count();
 
         $targetAchievementPercentage = $totalTarget > 0 ? ($totalSales / $totalTarget) * 100 : 0;
@@ -213,65 +215,14 @@ class TenanController extends Controller
         ]);
     }
 
-    // // Metode baru untuk ekspor data
-    // public function export(Tenant $tenan, Request $request)
-    // {
-    //     $eventDates = $this->getEventDates();
-    //     $eventStartDate = reset($eventDates);
-    //     $eventEndDate = end($eventDates);
-
-    //     $query = $tenan->sales()->with('details')->whereBetween('sale_date', [$eventStartDate, $eventEndDate]);
-
-    //     // Terapkan filter yang sama seperti di metode show
-    //     $selectedDay = $request->input('day', 'all');
-    //     if ($selectedDay !== 'all') {
-    //         $query->whereDate('sale_date', $eventDates[$selectedDay]);
-    //     }
-    //     if ($request->filled('search')) {
-    //         $searchTerm = $request->search;
-    //         $query->whereHas('details', function ($q) use ($searchTerm) {
-    //             $q->where('product_name', 'like', "%{$searchTerm}%");
-    //         });
-    //     }
-    //     if ($request->filled('sort')) {
-    //         switch ($request->sort) {
-    //             case 'highest_amount': $query->orderBy('amount', 'desc'); break;
-    //             case 'lowest_amount': $query->orderBy('amount', 'asc'); break;
-    //             case 'oldest': $query->oldest('sale_date')->oldest('id'); break;
-    //             default: $query->latest('sale_date')->latest('id'); break;
-    //         }
-    //     }
-
-    //     $salesToExport = $query->get();
-    //     $fileName = 'Riwayat_Penjualan_' . $tenan->tenant_name . '_' . $selectedDay . '.xlsx';
-        
-    //     return Excel::download(new TenantSalesExport($salesToExport), $fileName);
-    // }
-    
-    public function edit(Tenant $tenan, Sale $sale)
-    {
-        if ($tenan->id !== $sale->tenant_id) {
-            abort(403);
-        }
-        return redirect()->route('admin.sales.edit', $sale);
-    }
-
-    public function destroy(Tenant $tenan, Sale $sale)
-    {
-        if ($tenan->id !== $sale->tenant_id) {
-            abort(403);
-        }
-        return redirect()->route('admin.sales.destroy', $sale);
-    }
-
-    public function editTenant(Tenant $tenan)
+    public function edit(Tenant $tenan)
     {
         $tenan->load('user');
         $categories = $this->getTenantCategories();
         return view('admin.tenan.edit', compact('tenan', 'categories'));
     }
 
-    public function updateTenant(Request $request, Tenant $tenan)
+    public function update(Request $request, Tenant $tenan)
     {
         $categories = $this->getTenantCategories();
         $user = $tenan->user;
@@ -291,7 +242,6 @@ class TenanController extends Controller
             $tenan->user->update([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
-                'phone_number' => $validated['phone_number'],
             ]);
 
             if (!empty($validated['password'])) {
@@ -301,6 +251,7 @@ class TenanController extends Controller
             $tenan->update([
                 'tenant_name' => $validated['tenant_name'],
                 'category' => $validated['category'],
+                'phone_number' => $validated['phone_number'],
                 'target_day_1' => $validated['target_day_1'] ?? 0,
                 'target_day_2' => $validated['target_day_2'] ?? 0,
                 'target_day_3' => $validated['target_day_3'] ?? 0,
@@ -310,7 +261,7 @@ class TenanController extends Controller
         return redirect()->route('admin.tenan.index')->with('success', "Data tenan {$tenan->tenant_name} berhasil diperbarui!");
     }
 
-    public function destroyTenant(Tenant $tenan)
+    public function destroy(Tenant $tenan)
     {
         DB::transaction(function () use ($tenan) {
             $user = $tenan->user;
@@ -324,7 +275,7 @@ class TenanController extends Controller
             });
 
             $tenan->delete();
-            
+
             if ($user) {
                 $user->delete();
             }

@@ -238,118 +238,145 @@
 </head>
 
 <body class="antialiased">
+    @include('public.partials.header')
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        <header class="flex justify-between items-center py-6 relative z-10">
-            <div class="flex items-center space-x-3">
-                <div class="p-3 rounded-xl shadow-md">
-                    <img src="{{ asset('mjelogo.png') }}" alt="MJELogo" class="w-6 h-6 object-contain">
-                </div>
-                <a href="{{ route('home') }}" class="font-bold text-xl">
-                    <span class="logo-text">Muhammadiyah</span><br>
-                    <span class="text-amber-500">Jogja Expo 2025</span>
-                </a>
-            </div>
-
-            <nav class="hidden md:flex items-center space-x-6 text-gray-600">
-                <a href="{{ route('home') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-house mr-2"></i>Beranda</a>
-                <a href="{{ route('event.register.form') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-calendar-check mr-2"></i>Pendaftaran</a>
-                <a href="{{ route('ticket.find') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-print mr-2"></i>Cetak Tiket</a>
-                <a href="{{ route('lottery.check') }}"
-                    class="hover:text-sky-600 font-semibold px-3 py-2 rounded-lg hover:bg-sky-50 transition-all duration-300"><i
-                        class="fa-solid fa-ticket mr-2"></i>Cek Undian</a>
-
-            </nav>
-            <div class="hidden md:flex items-center space-x-4">
-                <a href="{{ route('login') }}"
-                    class="px-6 py-3 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-500 hover:text-white transition-all duration-300">Portal
-                    Tenan</a>
-            </div>
-
-            <div class="md:hidden">
-                <button id="mobile-menu-button" class="text-gray-800 hover:text-sky-600 focus:outline-none">
-                    <i class="fa-solid fa-bars text-2xl"></i>
-                </button>
-            </div>
-        </header>
-
-        <div id="mobile-menu"
-            class="hidden md:hidden bg-white rounded-2xl shadow-lg mt-2 absolute top-24 left-4 right-4 z-20">
-            <nav class="flex flex-col p-6 space-y-5">
-                <a href="{{ route('home') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-house fa-fw mr-3"></i>Beranda</a>
-                <a href="{{ route('event.register.form') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-calendar-check fa-fw mr-3"></i>Pendaftaran</a>
-                <a href="{{ route('ticket.find') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-print fa-fw mr-3"></i>Cetak Tiket</a>
-                <a href="{{ route('lottery.check') }}"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-ticket fa-fw mr-3"></i>Cek Undian</a>
-                <a href="#"
-                    class="text-gray-700 hover:bg-sky-50 hover:text-sky-600 font-semibold px-4 py-3 rounded-lg transition-all duration-300"><i
-                        class="fa-solid fa-print fa-fw mr-3"></i>Portal Berita</a>
-                <hr class="border-gray-200 my-3">
-                <a href="{{ route('login') }}"
-                    class="w-full text-center px-6 py-3 border-2 border-sky-500 text-sky-600 rounded-xl font-semibold hover:bg-sky-500 hover:text-white transition-all duration-300">Portal
-                    Tenan</a>
-            </nav>
-        </div>
-        <main class="my-12">
-            <div class="max-w-xl mx-auto bg-white p-8 sm:p-10 rounded-2xl shadow-xl">
-
+        <main class="my-6 sm:my-10">
+            <div class="max-w-4xl mx-auto space-y-5">
                 @if (session('success'))
-                    <div class="mb-6 bg-green-50 border-l-4 border-green-400 text-green-800 p-4 rounded-lg"
-                        role="alert">
-                        <p class="font-bold">Pendaftaran Berhasil!</p>
-                        <p>{{ session('success') }} Simpan tiket ini dengan baik.</p>
+                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-4 rounded-2xl flex items-start space-x-3 shadow-sm" role="alert">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </span>
+                        <div class="text-sm">
+                            <p class="font-bold">Pendaftaran Berhasil!</p>
+                            <p class="text-emerald-700 mt-0.5">{{ session('success') }} Simpan e-tiket ini dengan baik untuk presensi &amp; undian.</p>
+                        </div>
                     </div>
                 @endif
 
-                <div class="flex items-start space-x-4 mb-6">
-                    <div class="bg-sky-100 text-sky-600 p-4 rounded-xl">
-                        <i class="fa-solid fa-ticket-simple fa-2x"></i>
+                @php
+                    $ticketsToShow = (isset($groupAttendees) && $groupAttendees->count() > 1)
+                        ? $groupAttendees
+                        : collect([$attendee]);
+                @endphp
+
+                @foreach ($ticketsToShow as $ticketIdx => $ticketItem)
+                <!-- Boarding-Pass Style E-Ticket Card (Solid, Zero Gradient) -->
+                <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12">
+                    <!-- Left Ticket Main Info -->
+                    <div class="md:col-span-7 flex flex-col justify-between">
+                        <!-- Top Solid Dark Header -->
+                        <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between gap-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
+                                    <img src="{{ asset('mjelogo.png') }}" alt="MJE Logo" class="w-full h-full object-contain">
+                                </div>
+                                <div class="leading-tight">
+                                    <span class="block text-[10px] font-bold uppercase tracking-widest text-amber-400">
+                                        Official E-Ticket {{ $ticketsToShow->count() > 1 ? '• Peserta ' . ($ticketIdx + 1) . ' dari ' . $ticketsToShow->count() : '' }}
+                                    </span>
+                                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Muhammadiyah Jogja Expo #4</h1>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                <span>AKTIF</span>
+                            </span>
+                        </div>
+
+                        <!-- Attendee Details -->
+                        <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
+                            <div class="space-y-4">
+                                <div>
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Nama Peserta</span>
+                                    <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5 leading-snug">{{ $ticketItem->name }}</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                                    <div>
+                                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kabupaten / Kota</span>
+                                        <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ $ticketItem->regency }}</p>
+                                    </div>
+                                    @if ($ticketItem->phone_number)
+                                        <div>
+                                            <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nomor HP</span>
+                                            <p class="text-sm font-semibold text-slate-800 mt-0.5">{{ $ticketItem->phone_number }}</p>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div>
+                                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Alamat Lengkap</span>
+                                    <p class="text-sm text-slate-600 mt-0.5 leading-relaxed">{{ $ticketItem->full_address }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Event Meta Strip -->
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 grid grid-cols-2 gap-3 text-xs">
+                                <div class="flex items-center space-x-2.5">
+                                    <span class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-sky-600 flex items-center justify-center shrink-0">
+                                        <i class="fa-regular fa-calendar"></i>
+                                    </span>
+                                    <div class="leading-tight">
+                                        <span class="block text-[10px] text-slate-400 font-semibold uppercase">Tanggal</span>
+                                        <span class="font-bold text-slate-800">12–14 Sept 2025</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2.5">
+                                    <span class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-amber-500 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </span>
+                                    <div class="leading-tight">
+                                        <span class="block text-[10px] text-slate-400 font-semibold uppercase">Lokasi</span>
+                                        <span class="font-bold text-slate-800">Jogja Expo Center</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="text-3xl font-bold text-gray-800">E-Ticket Anda</h2>
-                        <p class="text-gray-600 mt-2">Gunakan tiket ini untuk presensi dan undian doorprize.</p>
+
+                    <!-- Right Ticket Stub (QR & Token) -->
+                    <div class="md:col-span-5 bg-slate-50 border-t-2 md:border-t-0 md:border-l-2 border-dashed border-slate-200 p-6 sm:p-7 flex flex-col items-center justify-center text-center">
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Nomor Token Unik</span>
+                        <div class="mt-1.5 flex items-center justify-center gap-2">
+                            <p class="text-2xl sm:text-3xl font-extrabold font-mono text-sky-600 tracking-wider">{{ $ticketItem->token }}</p>
+                            <button type="button" data-copy-token="{{ $ticketItem->token }}" title="Salin Token"
+                                class="copy-token-btn w-8 h-8 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-slate-500 hover:text-sky-600 flex items-center justify-center transition-colors">
+                                <i class="fa-regular fa-copy text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="mt-5 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm inline-flex items-center justify-center">
+                            {!! QrCode::size(185)->backgroundColor(0, 0, 0, 0)->generate($ticketItem->token) !!}
+                        </div>
+
+                        <a href="{{ route('ticket.download', $ticketItem->token) }}"
+                            class="mt-5 w-full inline-flex items-center justify-center space-x-2 px-5 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition-colors">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>Download PDF {{ $ticketsToShow->count() > 1 ? '(' . $ticketItem->token . ')' : '' }}</span>
+                        </a>
                     </div>
                 </div>
+                @endforeach
 
-                <div class="border-t pt-6 space-y-4">
-                    <div>
-                        <label class="text-sm font-medium text-gray-500">Nama Lengkap</label>
-                        <p class="text-lg font-semibold text-gray-800">{{ $attendee->name }}</p>
+                <!-- Action Buttons Bar -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+                    <p class="text-xs sm:text-sm text-slate-500 text-center sm:text-left">
+                        <i class="fa-solid fa-circle-info text-sky-600 mr-1.5"></i>
+                        Simpan e-tiket &amp; ingat PIN pendaftaran Anda untuk mencari tiket kembali kapan saja.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+                        <a href="{{ route('home') }}"
+                            class="flex-1 sm:flex-none inline-flex items-center justify-center space-x-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm rounded-xl transition-colors">
+                            <i class="fa-solid fa-house text-xs"></i>
+                            <span>Beranda</span>
+                        </a>
+                        <a href="{{ route('ticket.find') }}"
+                            class="flex-1 sm:flex-none inline-flex items-center justify-center space-x-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            <span>Cari Tiket Lain</span>
+                        </a>
                     </div>
-                    <div>
-                        <label class="text-sm font-medium text-gray-500">Alamat</label>
-                        <p class="text-base text-gray-700">{{ $attendee->full_address }}, {{ $attendee->regency }}</p>
-                    </div>
-                </div>
-
-                <div class="text-center bg-blue-50 p-6 rounded-xl mt-8 border border-blue-200">
-                    <p class="text-sm font-semibold text-blue-800 tracking-widest">NOMOR TOKEN ANDA</p>
-                    <p class="text-4xl font-bold text-blue-600 my-2 tracking-wider">{{ $attendee->token }}</p>
-                    <div class="flex justify-center mt-4">
-                        {!! QrCode::size(200)->backgroundColor(0, 0, 0, 0)->generate($attendee->token) !!}
-                    </div>
-                    <p class="text-xs text-gray-500 mt-10">Tunjukkan nomor ini saat presensi di lokasi acara.</p>
-                </div>
-
-                <div class="mt-8 text-center">
-                    <p class="mb-4 text-gray-600">Simpan tiket ini dengan cara screenshot atau unduh sebagai PDF.</p>
-                    <a href="{{ route('ticket.download', $attendee->token) }}"
-                        class="w-full md:w-auto inline-block bg-gray-900 text-white font-bold py-3 px-8 rounded-xl hover:bg-gray-700 transition-all duration-300 shadow-lg">
-                        <i class="fa-solid fa-file-pdf mr-2"></i>
-                        Download PDF
-                    </a>
                 </div>
             </div>
         </main>
@@ -570,6 +597,21 @@
                 const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
                 return re.test(email);
             }
+
+            // Copy token buttons (mendukung 1 atau banyak tiket rombongan)
+            document.querySelectorAll('.copy-token-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const token = btn.dataset.copyToken;
+                    if (token) {
+                        navigator.clipboard?.writeText(token);
+                        const originalHtml = btn.innerHTML;
+                        btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600 text-xs"></i>';
+                        setTimeout(() => {
+                            btn.innerHTML = originalHtml;
+                        }, 1800);
+                    }
+                });
+            });
 
             // Smooth scroll for anchor links
             document.querySelectorAll('a[href^="#"]').forEach(anchor => {

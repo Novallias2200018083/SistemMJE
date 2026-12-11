@@ -14,23 +14,17 @@ use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\LotteryController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\ExportController as AdminExportController;
 use App\Http\Controllers\Admin\ExportController;
 use App\Http\Controllers\Admin\TenanController;
-use App\Http\Controllers\Admin\SalesController;
 use App\Http\Controllers\Admin\AdminSaleController;
 use App\Http\Controllers\Admin\TenanExportController;
 use App\Http\Controllers\Admin\NewsController as AdminNewsController;
+use App\Http\Controllers\Admin\BannerController;
 
 
 // --- Tenant Controllers ---
 use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
 use App\Http\Controllers\Tenant\SaleController;
-use App\Models\Tenant;
-
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Config;
 
 /*
 |--------------------------------------------------------------------------
@@ -50,7 +44,6 @@ Route::get('/cek-undian', [PublicController::class, 'lottery'])->name('lottery.c
 Route::get('/cetak-tiket', [AttendeeController::class, 'showFindForm'])->name('ticket.find');
 // Route untuk portal berita (public)
 Route::get('/portal-berita', [NewsController::class, 'index'])->name('news.index');
-Route::get('/portal-berita/{news}', [NewsController::class, 'show'])->name('news.show');
 
 
 /*
@@ -91,16 +84,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
 
 
-    Route::get('/lottery', [LotteryController::class, 'index'])->name('lottery.index');
-    // Hapus rute undian yang lama dan ganti dengan ini
     Route::post('/lottery/draw/{prize}', [LotteryController::class, 'draw'])->name('lottery.draw');
     Route::patch('/lottery/claim/{winner}', [LotteryController::class, 'claim'])->name('lottery.claim');
-    Route::resource('/lottery', LotteryController::class)->parameters(['lottery' => 'prize']);
+    Route::resource('/lottery', LotteryController::class)->only(['index', 'store'])->parameters(['lottery' => 'prize']);
     // Halaman spin/roulette
-Route::get('/lottery/spin/{prize}', [LotteryController::class, 'showSpinner'])->name('lottery.spin');
+    Route::get('/lottery/spin/{prize}', [LotteryController::class, 'showSpinner'])->name('lottery.spin');
 
 
-    Route::get('/export/attendance/{day}', [AdminExportController::class, 'attendance'])->name('export.attendance');
+    Route::get('/export/attendance/{day}', [ExportController::class, 'attendance'])->name('export.attendance');
     // Ganti rute-rute UserController yang lama dengan ini:
     Route::resource('/users', UserController::class);
     // Rute untuk Export Data Pengguna
@@ -133,9 +124,6 @@ Route::resource('sales', AdminSaleController::class)->except(['index', 'create',
     // Rute untuk Manajemen Tenan
     Route::resource('/tenan', TenanController::class);
 
-    Route::get('/export/tenants/complete', [ExportController::class, 'completeTenants'])
-        ->name('export.tenants.complete');
-
     // Rute untuk Export Tenants
     Route::prefix('export/tenants')->name('export.tenants.')->controller(TenanExportController::class)->group(function () {
         Route::get('/complete', 'complete')->name('complete');
@@ -145,11 +133,12 @@ Route::resource('sales', AdminSaleController::class)->except(['index', 'create',
         Route::get('/summary', 'summary')->name('summary');
     });
 
-
-    Route::resource('sales', SalesController::class)->except(['create', 'store', 'index']);
-
     // Rute untuk Manajemen Berita
     Route::resource('newslatter', AdminNewsController::class);
+
+    // Rute untuk Manajemen Banner Hero
+    Route::resource('banners', BannerController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::patch('banners/{banner}/toggle', [BannerController::class, 'toggle'])->name('banners.toggle');
 
 });
 
@@ -178,10 +167,6 @@ Route::middleware(['auth', 'role:tenant'])->prefix('tenant')->name('tenant.')->g
     Route::get('/sales/{sale}/edit', [SaleController::class, 'edit'])->name('sales.edit');
     Route::put('/sales/{sale}', [SaleController::class, 'update'])->name('sales.update');
     Route::delete('/sales/{sale}', [SaleController::class, 'destroy'])->name('sales.destroy');
-});
-
-Route::get('/foo', function () {
-   Artisan::call('storage:link');
 });
 
 

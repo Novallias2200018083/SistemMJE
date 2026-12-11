@@ -29,6 +29,7 @@ class Event extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'day' => 'integer',
         'start_time' => 'datetime',
         'end_time' => 'datetime',
     ];
