@@ -304,4 +304,29 @@ class SecurityAndCoreFlowTest extends TestCase
             ->get(route('tenant.dashboard'))
             ->assertStatus(200);
     }
+
+    public function test_admin_can_upload_news_cover_image(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $adminRole = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $admin = User::factory()->create(['role' => 'admin']);
+        $admin->assignRole($adminRole);
+
+        $file = \Illuminate\Http\UploadedFile::fake()->image('liputan.jpg', 800, 450);
+
+        $this->actingAs($admin)
+            ->post(route('admin.newslatter.store'), [
+                'title' => 'Liputan Pembukaan MJE #4',
+                'description' => 'Ribuan pengunjung menghadiri pembukaan MJE #4.',
+                'image' => $file,
+            ])
+            ->assertRedirect(route('admin.newslatter.index'));
+
+        $news = \App\Models\News::latest()->first();
+        $this->assertNotNull($news);
+        $this->assertStringStartsWith('/storage/news_images/', (string) $news->image_url);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists(
+            \Illuminate\Support\Str::after($news->image_url, '/storage/')
+        );
+    }
 }

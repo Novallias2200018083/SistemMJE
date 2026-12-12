@@ -14,6 +14,12 @@ class EventController extends Controller
      */
     public function index(Request $request)
     {
+        $eventDates = config('event.dates', [
+            1 => '2025-09-12',
+            2 => '2025-09-13',
+            3 => '2025-09-14',
+        ]);
+
         // Statistik untuk kartu di atas
         $eventStats = Event::select('day', DB::raw('count(*) as total'))
             ->groupBy('day')
@@ -23,10 +29,18 @@ class EventController extends Controller
         // Mengambil semua event dan mengelompokkannya berdasarkan hari
         $eventsByDay = Event::orderBy('start_time')->get()->groupBy('day');
 
-        // Data untuk tab "Daftar Event" dengan filter
+        // Data untuk tab "Daftar Event" dengan filter & pencarian
         $query = Event::orderBy('day')->orderBy('start_time');
         if ($request->filled('filter_day')) {
             $query->where('day', $request->filter_day);
+        }
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%");
+            });
         }
         $listedEvents = $query->get();
 
@@ -34,7 +48,8 @@ class EventController extends Controller
             'eventStats',
             'totalEvents',
             'eventsByDay',
-            'listedEvents'
+            'listedEvents',
+            'eventDates'
         ));
     }
 
@@ -61,7 +76,15 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
-        return response()->json($event);
+        return response()->json([
+            'id' => $event->id,
+            'title' => $event->title,
+            'description' => $event->description,
+            'location' => $event->location,
+            'day' => $event->day,
+            'start_time' => \Carbon\Carbon::parse($event->start_time)->format('Y-m-d\TH:i'),
+            'end_time' => \Carbon\Carbon::parse($event->end_time)->format('Y-m-d\TH:i'),
+        ]);
     }
 
     /**

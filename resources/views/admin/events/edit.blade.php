@@ -1,20 +1,41 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            Edit Event: {{ $event->title }}
-        </h2>
-    </x-slot>
+<x-admin-layout>
+    <x-slot name="header">Edit Acara</x-slot>
+    <x-slot name="subheader">Memperbarui jadwal acara: {{ $event->title }}</x-slot>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 dark:text-gray-100">
+    @php
+        $eventDates = config('event.dates', [1 => '2025-09-12', 2 => '2025-09-13', 3 => '2025-09-14']);
+    @endphp
 
+    <div class="w-full space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <a href="{{ route('admin.events.index') }}"
+                class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors">
+                <i class="fa-solid fa-arrow-left text-[11px]"></i>
+                <span>Kembali ke Manajemen Acara</span>
+            </a>
+            <span class="text-[11px] font-semibold text-slate-400">Kolom bertanda <span class="text-red-500">*</span> wajib diisi</span>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm">
+                <div class="px-6 py-5 border-b border-slate-200 bg-slate-50/60 rounded-t-2xl flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-sky-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-pen-to-square text-sm"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Form Edit Acara</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Perbarui judul, lokasi, waktu, atau deskripsi sesi acara.</p>
+                    </div>
+                </div>
+
+                <div class="p-6">
                     @if ($errors->any())
-                        <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                            <strong class="font-bold">Oops!</strong>
-                            <span class="block sm:inline">Ada beberapa masalah dengan input Anda.</span>
-                            <ul class="mt-3 list-disc list-inside text-sm text-red-600">
+                        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm" role="alert">
+                            <p class="font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                                <span>Periksa kembali isian formulir:</span>
+                            </p>
+                            <ul class="mt-2 list-disc list-inside space-y-0.5">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -22,49 +43,127 @@
                         </div>
                     @endif
 
-                    <form action="{{ route('admin.events.update', $event) }}" method="POST">
+                    <form action="{{ route('admin.events.update', $event) }}" method="POST" class="space-y-5">
                         @csrf
                         @method('PATCH')
-                        <div class="space-y-4">
-                            <div>
-                                <label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Judul Event</label>
-                                <input type="text" name="title" id="title" value="{{ old('title', $event->title) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="md:col-span-2">
+                                <label for="title" class="block text-xs font-bold text-slate-700 mb-1.5">Judul Acara <span class="text-red-500">*</span></label>
+                                <input type="text" name="title" id="title" value="{{ old('title', $event->title) }}" required
+                                    class="block w-full px-3.5 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none">
                             </div>
 
                             <div>
-                                <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Deskripsi (Opsional)</label>
-                                <textarea name="description" id="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">{{ old('description', $event->description) }}</textarea>
-                            </div>
-
-                            <div>
-                                <label for="day" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Hari Ke-</label>
-                                <select name="day" id="day" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
-                                    <option value="1" {{ old('day', $event->day) == 1 ? 'selected' : '' }}>1</option>
-                                    <option value="2" {{ old('day', $event->day) == 2 ? 'selected' : '' }}>2</option>
-                                    <option value="3" {{ old('day', $event->day) == 3 ? 'selected' : '' }}>3</option>
-                                </select>
-                            </div>
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label for="start_time" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Waktu Mulai</label>
-                                    <input type="datetime-local" name="start_time" id="start_time" value="{{ old('start_time', $event->start_time->format('Y-m-d\TH:i')) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                                <label for="day" class="block text-xs font-bold text-slate-700 mb-1.5">Hari Pelaksanaan <span class="text-red-500">*</span></label>
+                                <div class="relative custom-dropdown" id="edit-day-dropdown">
+                                    <select name="day" id="day" required class="sr-only" tabindex="-1" aria-hidden="true">
+                                        @foreach ([1, 2, 3] as $d)
+                                            <option value="{{ $d }}" {{ old('day', $event->day) == $d ? 'selected' : '' }}>
+                                                Hari {{ $d }} ({{ \Carbon\Carbon::parse($eventDates[$d])->translatedFormat('d M Y') }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button"
+                                        class="dropdown-trigger w-full flex items-center justify-between pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors text-left">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <i class="fa-solid fa-calendar-day text-xs"></i>
+                                        </span>
+                                        <span class="dropdown-label truncate text-slate-800 font-medium">Hari {{ old('day', $event->day) }}</span>
+                                        <i class="fa-solid fa-chevron-down dropdown-chevron text-[11px] text-slate-400 transition-transform duration-200 ml-2 shrink-0"></i>
+                                    </button>
+                                    <div class="dropdown-menu hidden absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50"></div>
                                 </div>
-                                <div>
-                                    <label for="end_time" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Waktu Selesai</label>
-                                    <input type="datetime-local" name="end_time" id="end_time" value="{{ old('end_time', $event->end_time->format('Y-m-d\TH:i')) }}" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white" required>
+                            </div>
+
+                            <div>
+                                <label for="location" class="block text-xs font-bold text-slate-700 mb-1.5">Lokasi / Panggung <span class="text-red-500">*</span></label>
+                                <input type="text" name="location" id="location" value="{{ old('location', $event->location) }}" required
+                                    class="block w-full px-3.5 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Waktu Mulai <span class="text-red-500">*</span></label>
+                                <div class="relative custom-datetime-picker" id="start-time-picker">
+                                    <input type="hidden" name="start_time" id="start_time"
+                                        value="{{ old('start_time', \Carbon\Carbon::parse($event->start_time)->format('Y-m-d\TH:i')) }}" required>
+                                    <button type="button"
+                                        class="dt-trigger w-full flex items-center justify-between pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors text-left">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <i class="fa-regular fa-clock text-xs"></i>
+                                        </span>
+                                        <span class="dt-label truncate text-slate-800 font-medium tabular-nums">Pilih tanggal & jam</span>
+                                        <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 ml-2 shrink-0"></i>
+                                    </button>
+                                    <div class="dt-popover hidden absolute left-0 mt-1.5 w-[310px] sm:w-[390px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50"></div>
                                 </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Waktu Selesai <span class="text-red-500">*</span></label>
+                                <div class="relative custom-datetime-picker" id="end-time-picker">
+                                    <input type="hidden" name="end_time" id="end_time"
+                                        value="{{ old('end_time', \Carbon\Carbon::parse($event->end_time)->format('Y-m-d\TH:i')) }}" required>
+                                    <button type="button"
+                                        class="dt-trigger w-full flex items-center justify-between pl-9 pr-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none transition-colors text-left">
+                                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <i class="fa-regular fa-clock text-xs"></i>
+                                        </span>
+                                        <span class="dt-label truncate text-slate-800 font-medium tabular-nums">Pilih tanggal & jam</span>
+                                        <i class="fa-solid fa-chevron-down text-[11px] text-slate-400 ml-2 shrink-0"></i>
+                                    </button>
+                                    <div class="dt-popover hidden absolute right-0 mt-1.5 w-[310px] sm:w-[390px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50"></div>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-2">
+                                <label for="description" class="block text-xs font-bold text-slate-700 mb-1.5">Deskripsi Acara <span class="text-red-500">*</span></label>
+                                <textarea name="description" id="description" rows="4" required
+                                    class="block w-full px-3.5 py-2.5 text-sm text-slate-800 bg-white border border-slate-300 rounded-xl hover:border-slate-400 focus:ring-2 focus:ring-sky-500/20 focus:border-sky-600 focus:outline-none">{{ old('description', $event->description) }}</textarea>
                             </div>
                         </div>
 
-                        <div class="mt-6 flex items-center justify-end gap-x-6">
-                            <a href="{{ route('admin.events.index') }}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-gray-100">Batal</a>
-                            <button type="submit" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Update</button>
+                        <div class="pt-5 border-t border-slate-200 flex items-center justify-end gap-3">
+                            <a href="{{ route('admin.events.index') }}"
+                                class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition-colors">
+                                Batal
+                            </a>
+                            <button type="submit"
+                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold transition-colors">
+                                <i class="fa-solid fa-floppy-disk text-xs"></i>
+                                <span>Simpan Perubahan</span>
+                            </button>
                         </div>
                     </form>
+                </div>
+            </div>
 
+            <div class="xl:col-span-4 space-y-5">
+                <div class="bg-slate-900 text-white rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Ringkasan Sesi</span>
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-400">
+                            Hari Ke-{{ $event->day }}
+                        </span>
+                    </div>
+                    <div>
+                        <p class="text-base font-extrabold leading-snug">{{ $event->title }}</p>
+                        <p class="text-xs text-slate-400 mt-1">
+                            {{ \Carbon\Carbon::parse($event->start_time)->format('H:i') }} – {{ \Carbon\Carbon::parse($event->end_time)->format('H:i') }} · {{ $event->location }}
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</x-app-layout>
+
+    @push('scripts')
+    @include('admin.events.partials.picker-assets')
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const eventDatesMap = @json($eventDates);
+            window.MjePickers.initDropdowns();
+            window.MjePickers.initDateTimePickers(eventDatesMap);
+        });
+    </script>
+    @endpush
+</x-admin-layout>

@@ -48,110 +48,111 @@
             </div>
         </div>
 
-        <!-- 4 Primary KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+        <!-- 4 Primary KPI Cards (Symmetrical Grid) -->
+        @php
+            $activeTenantPct = $totalTenants > 0 ? round(($activeTenantsCount / $totalTenants) * 100, 1) : 0;
+        @endphp
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <!-- KPI 1: Total Penjualan -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Penjualan</p>
-                        <p class="text-xl sm:text-[22px] font-extrabold text-slate-900 mt-1.5 tabular-nums tracking-tight whitespace-nowrap">
-                            Rp {{ number_format($totalSales, 0, ',', '.') }}
-                        </p>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Penjualan</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums tracking-tight leading-none whitespace-nowrap">
+                                Rp {{ number_format($totalSales, 0, ',', '.') }}
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-sack-dollar text-sm"></i>
+                        </div>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-sack-dollar text-base"></i>
-                    </div>
-                </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
-                    <div class="flex items-center justify-between text-[11px]">
-                        <span class="text-slate-500 font-medium">Pencapaian Target</span>
-                        <span class="font-bold {{ $targetAchievementRate >= 100 ? 'text-emerald-600' : 'text-slate-800' }}">
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium">Target ({{ number_format($totalTransactions) }} trx)</span>
+                        <span class="font-bold {{ $targetAchievementRate >= 100 ? 'text-emerald-600' : 'text-slate-800' }} tabular-nums">
                             {{ number_format($targetAchievementRate, 1) }}%
                         </span>
                     </div>
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-emerald-500 rounded-full" style="width: {{ min(100, max(0, $targetAchievementRate)) }}%"></div>
-                    </div>
-                    <p class="text-[11px] text-slate-400">
-                        {{ number_format($totalTransactions, 0, ',', '.') }} transaksi · Target Rp {{ number_format($totalTargetSales, 0, ',', '.') }}
-                    </p>
+                </div>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-emerald-500" style="width: {{ min(100, max(0, $targetAchievementRate)) }}%"></div>
                 </div>
             </div>
 
-            <!-- KPI 2: Total Peserta -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Peserta Terdaftar</p>
-                        <p class="text-2xl font-extrabold text-slate-900 mt-1.5 tabular-nums tracking-tight">
-                            {{ number_format($totalAttendees, 0, ',', '.') }}
-                        </p>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-users text-base"></i>
-                    </div>
-                </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-bold text-[11px]">
-                        <i class="fa-solid fa-plus text-[9px]"></i>{{ $newAttendeesToday }} hari ini
-                    </span>
-                    <a href="{{ route('admin.users.index') }}" class="text-[11px] font-semibold text-slate-500 hover:text-sky-600">
-                        Kelola →
-                    </a>
-                </div>
-            </div>
-
-            <!-- KPI 3: Total Kehadiran & Rasio -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kehadiran Presensi</p>
-                        <div class="flex items-baseline gap-2 mt-1.5">
-                            <p class="text-2xl font-extrabold text-slate-900 tabular-nums tracking-tight">
-                                {{ number_format($totalAttendance, 0, ',', '.') }}
+            <!-- KPI 2: Peserta Terdaftar -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Peserta Terdaftar</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums leading-none whitespace-nowrap">
+                                {{ number_format($totalAttendees, 0, ',', '.') }}
+                                <span class="text-xs font-semibold text-slate-400 ml-0.5">orang</span>
                             </p>
-                            <span class="text-xs font-bold text-slate-500">({{ number_format($attendanceRate, 1) }}%)</span>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-users text-sm"></i>
                         </div>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-user-check text-base"></i>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-sky-700 font-bold">+{{ $newAttendeesToday }} hari ini</span>
+                        <a href="{{ route('admin.users.index') }}" class="font-semibold text-slate-500 hover:text-sky-600">Kelola →</a>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-amber-500 rounded-full" style="width: {{ min(100, max(0, $attendanceRate)) }}%"></div>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-sky-600" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- KPI 3: Kehadiran Presensi -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kehadiran Presensi</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums leading-none whitespace-nowrap">
+                                {{ number_format($totalAttendance, 0, ',', '.') }}
+                                <span class="text-xs font-semibold text-slate-400 ml-0.5">({{ number_format($attendanceRate, 1) }}%)</span>
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user-check text-sm"></i>
+                        </div>
                     </div>
-                    <div class="flex items-center justify-between text-[11px] text-slate-400">
-                        <span>Rasio hadir vs terdaftar</span>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium">Rasio Hadir</span>
                         <a href="{{ route('admin.attendance.index') }}" class="font-semibold text-slate-500 hover:text-sky-600">Presensi →</a>
                     </div>
                 </div>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-amber-500" style="width: {{ min(100, max(0, $attendanceRate)) }}%"></div>
+                </div>
             </div>
 
-            <!-- KPI 4: Partisipasi Tenan -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tenan Aktif Lapor</p>
-                        <div class="flex items-baseline gap-1.5 mt-1.5">
-                            <p class="text-2xl font-extrabold text-slate-900 tabular-nums tracking-tight">
+            <!-- KPI 4: Tenan Aktif Lapor -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tenan Aktif Lapor</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums leading-none whitespace-nowrap">
                                 {{ number_format($activeTenantsCount, 0, ',', '.') }}
+                                <span class="text-xs font-semibold text-slate-400">/ {{ number_format($totalTenants, 0, ',', '.') }} booth</span>
                             </p>
-                            <span class="text-sm font-semibold text-slate-400">/ {{ number_format($totalTenants, 0, ',', '.') }} booth</span>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-store text-sm"></i>
                         </div>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-store text-base"></i>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium truncate pr-2">
+                            Avg <strong class="text-slate-800">Rp {{ number_format($avgTransaction, 0, ',', '.') }}</strong>/trx
+                        </span>
+                        <a href="{{ route('admin.tenan.index') }}" class="font-semibold text-slate-500 hover:text-sky-600 shrink-0">Tenan →</a>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                    <span class="text-slate-500 font-medium truncate pr-2">
-                        Avg: <strong class="text-slate-800">Rp {{ number_format($avgTransaction, 0, ',', '.') }}</strong>/trx
-                    </span>
-                    <a href="{{ route('admin.tenan.index') }}" class="font-semibold text-slate-500 hover:text-sky-600 shrink-0">
-                        Tenan →
-                    </a>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-slate-900" style="width: {{ min(100, $activeTenantPct) }}%"></div>
                 </div>
             </div>
         </div>

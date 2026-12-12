@@ -605,9 +605,9 @@
                                         @foreach ($heroBanners as $index => $banner)
                                             <div class="carousel-slide {{ $index === 0 ? 'active' : '' }}">
                                                 @if ($banner->fit_mode === 'contain')
-                                                    <img src="{{ asset('storage/' . $banner->image_path) }}" alt="" aria-hidden="true" class="slide-bg-blur">
+                                                    <img src="/storage/{{ $banner->image_path }}" alt="" aria-hidden="true" class="slide-bg-blur">
                                                 @endif
-                                                <img src="{{ asset('storage/' . $banner->image_path) }}" alt="{{ $banner->title ?? 'Muhammadiyah Jogja Expo 2025' }}"
+                                                <img src="/storage/{{ $banner->image_path }}" alt="{{ $banner->title ?? 'Muhammadiyah Jogja Expo 2025' }}"
                                                     class="slide-img {{ $banner->fit_mode === 'contain' ? 'object-contain' : 'object-cover' }}">
                                             </div>
                                         @endforeach

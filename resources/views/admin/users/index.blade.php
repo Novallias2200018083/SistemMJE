@@ -23,8 +23,8 @@
             <div class="flex flex-wrap items-center gap-2.5">
                 <a href="{{ route('admin.export.users.complete') }}"
                     class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors">
-                    <i class="fa-solid fa-file-csv text-emerald-600 text-xs"></i>
-                    <span>Export CSV</span>
+                    <i class="fa-solid fa-file-excel text-emerald-600 text-xs"></i>
+                    <span>Export Excel</span>
                 </a>
                 <a href="{{ route('admin.users.create') }}"
                     class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors">
@@ -43,64 +43,104 @@
             $p2 = $totalAttendees > 0 ? round(($h2 / $totalAttendees) * 100, 1) : 0;
             $p3 = $totalAttendees > 0 ? round(($h3 / $totalAttendees) * 100, 1) : 0;
         @endphp
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Peserta</p>
-                        <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ number_format($totalAttendees, 0, ',', '.') }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Card 1: Total Peserta -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Peserta</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums leading-none whitespace-nowrap">
+                                {{ number_format($totalAttendees, 0, ',', '.') }}
+                                <span class="text-xs font-semibold text-slate-400 ml-0.5">orang</span>
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200/80 text-slate-700 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-user-group text-sm"></i>
+                        </div>
                     </div>
-                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-user-group text-sm"></i>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium">Sebaran Wilayah</span>
+                        <span class="font-bold text-slate-800">{{ $regencies->count() }} wilayah</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-3 pt-2.5 border-t border-slate-100">
-                    Tersebar di <strong class="text-slate-700">{{ $regencies->count() }}</strong> wilayah
-                </p>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hadir Hari 1</p>
-                        <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ number_format($h1, 0, ',', '.') }}</p>
-                    </div>
-                    <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[11px] font-bold border border-sky-100">{{ $p1 }}%</span>
-                </div>
-                <div class="mt-3 pt-2.5 border-t border-slate-100">
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-sky-600 rounded-full" style="width: {{ min(100, $p1) }}%"></div>
-                    </div>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-slate-900" style="width: 100%"></div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hadir Hari 2</p>
-                        <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ number_format($h2, 0, ',', '.') }}</p>
+            <!-- Card 2: Hadir Hari 1 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hadir Hari 1</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums leading-none whitespace-nowrap">
+                                {{ number_format($h1, 0, ',', '.') }}
+                                <span class="text-xs font-semibold text-slate-400">/ {{ number_format($totalAttendees, 0, ',', '.') }}</span>
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-calendar-check text-sm"></i>
+                        </div>
                     </div>
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-100">{{ $p2 }}%</span>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium">Tingkat Kehadiran</span>
+                        <span class="font-bold text-sky-700 tabular-nums">{{ $p1 }}%</span>
+                    </div>
                 </div>
-                <div class="mt-3 pt-2.5 border-t border-slate-100">
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-emerald-500 rounded-full" style="width: {{ min(100, $p2) }}%"></div>
-                    </div>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-sky-600" style="width: {{ min(100, $p1) }}%"></div>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Hadir Hari 3</p>
-                        <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ number_format($h3, 0, ',', '.') }}</p>
+            <!-- Card 3: Hadir Hari 2 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hadir Hari 2</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums leading-none whitespace-nowrap">
+                                {{ number_format($h2, 0, ',', '.') }}
+                                <span class="text-xs font-semibold text-slate-400">/ {{ number_format($totalAttendees, 0, ',', '.') }}</span>
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-calendar-check text-sm"></i>
+                        </div>
                     </div>
-                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[11px] font-bold border border-amber-100">{{ $p3 }}%</span>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium">Tingkat Kehadiran</span>
+                        <span class="font-bold text-emerald-700 tabular-nums">{{ $p2 }}%</span>
+                    </div>
                 </div>
-                <div class="mt-3 pt-2.5 border-t border-slate-100">
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-amber-500 rounded-full" style="width: {{ min(100, $p3) }}%"></div>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-emerald-500" style="width: {{ min(100, $p2) }}%"></div>
+                </div>
+            </div>
+
+            <!-- Card 4: Hadir Hari 3 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 flex-1 flex flex-col justify-between">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hadir Hari 3</p>
+                            <p class="text-[22px] font-extrabold text-slate-900 mt-2 tabular-nums leading-none whitespace-nowrap">
+                                {{ number_format($h3, 0, ',', '.') }}
+                                <span class="text-xs font-semibold text-slate-400">/ {{ number_format($totalAttendees, 0, ',', '.') }}</span>
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-calendar-check text-sm"></i>
+                        </div>
                     </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500 font-medium">Tingkat Kehadiran</span>
+                        <span class="font-bold text-amber-700 tabular-nums">{{ $p3 }}%</span>
+                    </div>
+                </div>
+                <div class="h-1 w-full bg-slate-100">
+                    <div class="h-full bg-amber-500" style="width: {{ min(100, $p3) }}%"></div>
                 </div>
             </div>
         </div>
@@ -219,12 +259,13 @@
                                 <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white">
                                     <table class="w-full text-left border-collapse">
                                         <thead>
-                                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                                                 <th class="py-3 pl-4 pr-2 w-12 text-center">#</th>
-                                                <th class="py-3 px-4">Peserta & Token</th>
-                                                <th class="py-3 px-4">Kontak & Wilayah</th>
-                                                <th class="py-3 px-4">Presensi 3 Hari</th>
-                                                <th class="py-3 px-4 text-right w-36">Aksi</th>
+                                                <th class="py-3 px-4">Nama Peserta</th>
+                                                <th class="py-3 px-4 w-40">Token Tiket</th>
+                                                <th class="py-3 px-4">Wilayah & Kontak</th>
+                                                <th class="py-3 px-4 w-52">Presensi 3 Hari</th>
+                                                <th class="py-3 pl-3 pr-4 text-right w-32">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-slate-100 text-sm">
@@ -235,73 +276,63 @@
                                                     $hadir2 = $attendee->attendances->contains('day', 2);
                                                     $hadir3 = $attendee->attendances->contains('day', 3);
                                                     $totalHadir = $attendee->attendances->count();
-                                                    $parts = preg_split('/\s+/', trim($attendee->name));
-                                                    $initials = strtoupper(substr($parts[0] ?? 'P', 0, 1) . (isset($parts[1]) ? substr($parts[1], 0, 1) : ''));
                                                 @endphp
                                                 <tr class="hover:bg-slate-50/80 transition-colors">
                                                     <!-- Row Num -->
-                                                    <td class="py-3.5 pl-4 pr-2 text-center text-xs font-bold text-slate-400 tabular-nums">
+                                                    <td class="py-3 pl-4 pr-2 text-center text-xs font-semibold text-slate-400 tabular-nums">
                                                         {{ $rowNum }}
                                                     </td>
 
-                                                    <!-- Peserta -->
-                                                    <td class="py-3.5 px-4">
-                                                        <div class="flex items-center gap-3">
-                                                            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                                                                {{ $initials }}
-                                                            </div>
-                                                            <div class="min-w-0">
-                                                                <p class="font-bold text-slate-900 text-sm leading-snug truncate">{{ $attendee->name }}</p>
-                                                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                                                                    <button type="button" data-copy-token="{{ $attendee->token }}" title="Klik untuk salin token"
-                                                                        class="copy-token-btn inline-flex items-center gap-1 font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 text-slate-700 border border-slate-200 transition-colors">
-                                                                        <span>{{ $attendee->token }}</span>
-                                                                        <i class="fa-regular fa-copy text-[9px] text-slate-400"></i>
-                                                                    </button>
-                                                                    @if ($attendee->jobs)
-                                                                        <span class="text-[11px] text-slate-500 truncate max-w-[180px]">· {{ $attendee->jobs }}</span>
-                                                                    @endif
-                                                                </div>
-                                                            </div>
+                                                    <!-- Nama Peserta & Pekerjaan -->
+                                                    <td class="py-3 px-4">
+                                                        <div class="min-w-0">
+                                                            <p class="font-bold text-slate-900 text-[13px] leading-snug truncate">{{ $attendee->name }}</p>
+                                                            <p class="text-[11px] text-slate-500 mt-0.5 truncate">
+                                                                {{ $attendee->jobs ?: 'Pekerjaan belum diisi' }} · {{ $attendee->age }} tahun
+                                                            </p>
                                                         </div>
                                                     </td>
 
-                                                    <!-- Kontak & Wilayah -->
-                                                    <td class="py-3.5 px-4">
-                                                        <p class="text-xs font-bold text-slate-800">{{ $attendee->regency ?: '-' }}</p>
-                                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500 mt-1">
-                                                            <span><i class="fa-solid fa-phone mr-1 text-slate-400"></i>{{ $attendee->phone_number }}</span>
-                                                            <span><i class="fa-regular fa-user mr-1 text-slate-400"></i>{{ $attendee->age }} thn</span>
-                                                        </div>
+                                                    <!-- Token Tiket -->
+                                                    <td class="py-3 px-4 whitespace-nowrap">
+                                                        <button type="button" data-copy-token="{{ $attendee->token }}" title="Klik untuk salin token"
+                                                            class="copy-token-btn inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 rounded-md bg-slate-100 hover:bg-sky-50 hover:text-sky-700 hover:border-sky-200 text-slate-700 border border-slate-200/80 transition-colors">
+                                                            <span>{{ $attendee->token }}</span>
+                                                            <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+                                                        </button>
                                                     </td>
 
-                                                    <!-- Presensi -->
-                                                    <td class="py-3.5 px-4">
-                                                        <div class="flex items-center gap-1.5 flex-wrap">
-                                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border {{ $hadir1 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
-                                                                <i class="fa-solid {{ $hadir1 ? 'fa-check' : 'fa-minus' }} text-[9px]"></i>H1
-                                                            </span>
-                                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border {{ $hadir2 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
-                                                                <i class="fa-solid {{ $hadir2 ? 'fa-check' : 'fa-minus' }} text-[9px]"></i>H2
-                                                            </span>
-                                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border {{ $hadir3 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200' }}">
-                                                                <i class="fa-solid {{ $hadir3 ? 'fa-check' : 'fa-minus' }} text-[9px]"></i>H3
-                                                            </span>
-                                                            <span class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums {{ $totalHadir > 0 ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500' }}">
+                                                    <!-- Wilayah & Kontak -->
+                                                    <td class="py-3 px-4">
+                                                        <p class="text-xs font-semibold text-slate-800 leading-snug">{{ $attendee->regency ?: '-' }}</p>
+                                                        <p class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                                                            {{ $attendee->phone_number }}
+                                                        </p>
+                                                    </td>
+
+                                                    <!-- Presensi 3 Hari -->
+                                                    <td class="py-3 px-4 whitespace-nowrap">
+                                                        <div class="inline-flex items-center gap-2">
+                                                            <div class="inline-flex items-center rounded-lg border border-slate-200 overflow-hidden divide-x divide-slate-200 text-[11px] font-bold">
+                                                                <span class="px-2 py-1 {{ $hadir1 ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-slate-400' }}">H1</span>
+                                                                <span class="px-2 py-1 {{ $hadir2 ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-slate-400' }}">H2</span>
+                                                                <span class="px-2 py-1 {{ $hadir3 ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-slate-400' }}">H3</span>
+                                                            </div>
+                                                            <span class="text-[11px] font-bold tabular-nums {{ $totalHadir > 0 ? 'text-emerald-700' : 'text-slate-400' }}">
                                                                 {{ $totalHadir }}/3
                                                             </span>
                                                         </div>
                                                     </td>
 
-                                                    <!-- Aksi -->
-                                                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                                        <div class="inline-flex items-center gap-1.5">
+                                                    <!-- Aksi (Segmented Control) -->
+                                                    <td class="py-3 pl-3 pr-4 text-right whitespace-nowrap">
+                                                        <div class="inline-flex items-center rounded-lg border border-slate-200 bg-white divide-x divide-slate-200 overflow-hidden">
                                                             <a href="{{ route('ticket.show', $attendee->token) }}" target="_blank" title="Lihat E-Tiket"
-                                                                class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 hover:text-sky-600 text-slate-500 inline-flex items-center justify-center transition-colors">
+                                                                class="w-8 h-8 hover:bg-sky-50 hover:text-sky-600 text-slate-500 inline-flex items-center justify-center transition-colors">
                                                                 <i class="fa-solid fa-ticket text-xs"></i>
                                                             </a>
                                                             <a href="{{ route('admin.users.edit', $attendee->id) }}" title="Edit Peserta"
-                                                                class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 inline-flex items-center justify-center transition-colors">
+                                                                class="w-8 h-8 hover:bg-slate-100 text-slate-600 inline-flex items-center justify-center transition-colors">
                                                                 <i class="fa-solid fa-pen text-xs"></i>
                                                             </a>
                                                             <form action="{{ route('admin.users.destroy', $attendee->id) }}" method="POST" class="inline m-0"
@@ -309,7 +340,7 @@
                                                                 @csrf
                                                                 @method('DELETE')
                                                                 <button type="submit" title="Hapus Peserta"
-                                                                    class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-slate-500 inline-flex items-center justify-center transition-colors">
+                                                                    class="w-8 h-8 hover:bg-red-50 hover:text-red-600 text-slate-500 inline-flex items-center justify-center transition-colors">
                                                                     <i class="fa-solid fa-trash text-xs"></i>
                                                                 </button>
                                                             </form>
@@ -482,8 +513,8 @@
                                 </div>
                                 <a href="{{ route('admin.export.users.demographics') }}"
                                     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-bold transition-colors self-start sm:self-auto">
-                                    <i class="fa-solid fa-download text-[10px]"></i>
-                                    <span>Unduh Demografi CSV</span>
+                                    <i class="fa-solid fa-file-excel text-[11px] text-emerald-600"></i>
+                                    <span>Unduh Demografi Excel</span>
                                 </a>
                             </div>
 
@@ -525,7 +556,7 @@
                                 </div>
                                 <div>
                                     <h3 class="text-sm sm:text-base font-extrabold tracking-tight">Pusat Unduh Laporan Peserta</h3>
-                                    <p class="text-xs text-slate-400 mt-0.5">Seluruh file diekspor dalam format UTF-8 CSV yang rapi dan siap langsung dibuka di Microsoft Excel atau Google Sheets.</p>
+                                    <p class="text-xs text-slate-400 mt-0.5">Seluruh file diekspor dalam format Microsoft Excel (.xlsx) yang rapi dan siap langsung dibuka.</p>
                                 </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-2 shrink-0 text-[11px] font-bold">
@@ -547,11 +578,11 @@
                             <div class="rounded-2xl border border-slate-200 bg-white shadow-sm hover:border-slate-300 transition-colors p-5 flex flex-col justify-between">
                                 <div>
                                     <div class="flex items-center justify-between gap-2 mb-4">
-                                        <div class="w-10 h-10 rounded-xl bg-slate-900 text-sky-400 flex items-center justify-center">
-                                            <i class="fa-solid fa-file-csv text-base"></i>
+                                        <div class="w-10 h-10 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center">
+                                            <i class="fa-solid fa-file-excel text-base"></i>
                                         </div>
                                         <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold uppercase tracking-wider">
-                                            CSV · {{ number_format($totalAttendees) }} Baris
+                                            XLSX · {{ number_format($totalAttendees) }} Baris
                                         </span>
                                     </div>
 
@@ -573,7 +604,7 @@
                                 <a href="{{ route('admin.export.users.complete') }}"
                                     class="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
                                     <i class="fa-solid fa-download text-[11px]"></i>
-                                    <span>Unduh CSV Lengkap</span>
+                                    <span>Unduh Excel Lengkap</span>
                                 </a>
                             </div>
 
@@ -585,7 +616,7 @@
                                             <i class="fa-solid fa-calendar-check text-base"></i>
                                         </div>
                                         <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-extrabold uppercase tracking-wider">
-                                            CSV · Per Hari
+                                            XLSX · Per Hari
                                         </span>
                                     </div>
 
@@ -608,7 +639,7 @@
                                                         <a href="{{ route('admin.export.attendance.by_day', $d) }}" title="Unduh Daftar Hadir Hari {{ $d }}"
                                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-slate-200 text-slate-700 text-[11px] font-bold transition-colors">
                                                             <i class="fa-solid fa-download text-[9px]"></i>
-                                                            <span>CSV</span>
+                                                            <span>Excel</span>
                                                         </a>
                                                         <a href="{{ route('admin.export.attendance.analysis', $d) }}" title="Unduh Analisis Kehadiran Hari {{ $d }}"
                                                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-900 hover:text-white border border-slate-200 text-slate-600 text-[11px] font-bold transition-colors">
@@ -631,7 +662,7 @@
                                             <i class="fa-solid fa-map-location-dot text-base"></i>
                                         </div>
                                         <span class="px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-100 text-[10px] font-extrabold uppercase tracking-wider">
-                                            CSV · {{ $regencies->count() }} Wilayah
+                                            XLSX · {{ $regencies->count() }} Wilayah
                                         </span>
                                     </div>
 
@@ -653,7 +684,7 @@
                                 <a href="{{ route('admin.export.users.demographics') }}"
                                     class="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors">
                                     <i class="fa-solid fa-download text-[11px]"></i>
-                                    <span>Unduh Demografi CSV</span>
+                                    <span>Unduh Demografi Excel</span>
                                 </a>
                             </div>
                         </div>
